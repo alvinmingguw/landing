@@ -1343,6 +1343,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       .dark .stride > path {
         stroke: #c9b9a4;
       }
+      .studio-products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .client-work {
+        margin-top: clamp(32px, 6vw, 64px);
+        border-top: 1px solid var(--ink);
+        padding-block-start: clamp(22px, 4vw, 36px);
+      }
+      .client-heading { display: flex; align-items: end; justify-content: space-between; gap: 13px 28px; flex-wrap: wrap; margin-bottom: 18px; }
+      .client-heading h3 { font-size: clamp(34px, 5vw, 62px); line-height: 1; letter-spacing: -.062em; margin: 5px 0 0; }
+      .client-heading p { max-width: 36ch; margin: 0; }
+      .client-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .client-item { padding: clamp(14px, 2.4vw, 25px); border: 1px solid var(--ink); border-radius: 16px; display: grid; grid-template-columns: auto minmax(0,1fr); align-content: start; align-items: start; gap: 13px; }
+      .client-icon { width: 47px; padding: 3px; background: #ffcf58; border: 1px solid #201d1b; border-radius: 10px; }
+      .client-icon.other { background: #fd987e; }
+      .client-item h4 { font-size: clamp(23px, 3vw, 31px); letter-spacing: -.038em; line-height: 1; margin: 3px 0 5px; overflow-wrap: anywhere; }
+      .client-item p { margin: 0; font-size: 15px; }
+      .client-item a { margin-top: 10px; width: fit-content; }
+      @media (max-width: 700px) { .studio-products, .client-grid { grid-template-columns: 1fr; } .client-item { gap: 10px; } .client-icon { width: 39px; } }
     </style>
   </head>
   <body>
@@ -1656,8 +1673,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
           </a>
         </div>
-        <div class="cards">
-          <a href="#kontak" class="card">
+        <div class="cards studio-products">
+          <a href="https://paybridge.alvinmingguw.biz.id/mulai" class="card">
             <div class="poster">
               <svg
                 viewBox="0 0 320 190"
@@ -1690,13 +1707,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               <span class="tag">SaaS</span>
               <h3>PayBridge</h3>
               <p
-                data-en="Software for invoicing, transaction records, and reconciliation. PayBridge does not process payments."
+                data-en="Prepare bulk payments and reconcile bank statements. Transfers stay with your bank."
               >
-                Aplikasi untuk menagih, mencatat transaksi, dan merekonsiliasi data. PayBridge tidak memproses
-                pembayaran.
+                Siapkan pembayaran massal dan rekonsiliasi mutasi. Transfer tetap dilakukan melalui bank.
               </p>
               <span class="textlink">
-                <span data-en="Request a demo">Minta demo</span>
+                <span data-en="Get PayBridge">Beli PayBridge</span>
                 <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
               </span>
             </div>
@@ -1742,41 +1758,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </span>
             </div>
           </a>
-          <a class="card" href="https://joliedame.id" target="_blank" rel="noopener">
-            <div class="poster">
-              <svg
-                viewBox="0 0 320 190"
-                aria-hidden="true"
-                stroke="#201d1b"
-                stroke-width="4"
-                stroke-linejoin="round"
-              >
-                <g transform="rotate(-8 160 95)">
-                  <path d="M124 83C120 0 202 0 198 83" fill="none" stroke-width="16" />
-                  <path d="M124 83C120 0 202 0 198 83" fill="none" stroke="#fff9ed" stroke-width="8" />
-                  <path d="M109 70H220L243 163H94Z" fill="#201d1b" />
-                  <path d="M100 64H211L229 156H82Z" fill="#ff623b" />
-                  <path d="M100 64Q94 120 154 120Q214 120 211 64Z" fill="#fff9ed" />
-                  <rect x="143" y="108" width="23" height="22" rx="5" fill="#ffce54" />
-                </g>
-                <use href="#shine" transform="translate(64 80) scale(.48)" />
-                <use href="#shine" transform="translate(247 52) scale(.75)" />
-              </svg>
+        </div>
+        <div class="client-work" aria-labelledby="client-work-title">
+          <div class="client-heading">
+            <div>
+              <span class="tag" data-en="Collaborations">Kolaborasi</span>
+              <h3 id="client-work-title" data-en="Client work">Proyek klien</h3>
             </div>
-            <div class="caption">
-              <span class="tag" data-en="Systems partner">Mitra sistem</span>
-              <h3>Jolie Dame</h3>
-              <p
-                data-en="Studio Mingguw helped Jolie Dame build its shopping and order management system."
-              >
-                Studio Mingguw membantu Jolie Dame membangun sistem katalog dan pengelolaan pesanan.
-              </p>
-              <span class="textlink">
-                <span data-en="Open Jolie Dame">Buka Jolie Dame</span>
-                <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
-              </span>
-            </div>
-          </a>
+            <p data-en="Websites and systems Studio Mingguw builds with partners.">Website dan sistem yang Studio Mingguw bangun bersama mitra.</p>
+          </div>
+          <div class="client-grid">
+            <article class="client-item">
+              <div class="client-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M12 18h24l4 20H8l4-20Z" fill="#f85c40" stroke="#201d1b" stroke-width="2"/><path d="M19 20v-7a5 5 0 0 1 10 0v7M18 28h12" fill="none" stroke="#201d1b" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+              <div><h4>Jolie Dame</h4><p data-en="Systems partner for the catalog and order workflows.">Mitra pengembangan sistem katalog dan alur pesanan.</p><a class="textlink" href="https://joliedame.id/" data-en="Visit Jolie Dame">Kunjungi Jolie Dame</a></div>
+            </article>
+            <article class="client-item">
+              <div class="client-icon other" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M8 15h32v21H8z" fill="#fff9ed" stroke="#201d1b" stroke-width="2"/><path d="m8 16 16 13 16-13M31 8v8M27 12h8" fill="none" stroke="#201d1b" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+              <div><h4>TemuStories</h4><p data-en="A client website for digital stories and interactive invitations.">Website klien untuk cerita digital dan undangan interaktif.</p></div>
+            </article>
+          </div>
         </div>
       </section>
       <section id="ekosistem" class="block wrap">
@@ -1788,7 +1792,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <div class="filters" role="group" aria-label="Filter">
             <button data-filter="all" data-en="All" aria-pressed="true">Semua</button>
             <button data-filter="apps" data-en="Apps">Aplikasi</button>
-            <button data-filter="retail" data-en="Retail">Ritel</button>
+            <button data-filter="clients" data-en="Clients">Klien</button>
             <button data-filter="infra" data-en="Infrastructure">Infrastruktur</button>
           </div>
         </div>
@@ -1970,20 +1974,34 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <script>
       const ecosystem = [
         {
+          name: "PayBridge",
+          domain: "paybridge.alvinmingguw.biz.id",
+          url: "https://paybridge.alvinmingguw.biz.id/landing",
+          purchaseUrl: "https://paybridge.alvinmingguw.biz.id/mulai",
+          filter: "apps",
+          cat: { id: "Aplikasi", en: "App" },
+          short: { id: "Persiapan pembayaran massal dan rekonsiliasi.", en: "Bulk payment preparation and reconciliation." },
+          full: {
+            id: "Siapkan batch pembayaran, tinjau data, dan cocokkan mutasi bank. Transfer dana tetap dilakukan melalui bank.",
+            en: "Prepare payment batches, review data, and match bank statements. Transfers remain with your bank.",
+          },
+          tags: ["Finance", "SaaS"],
+        },
+        {
           name: "CineLog",
           domain: "cinelog.alvinmingguw.biz.id",
           url: "https://cinelog.alvinmingguw.biz.id",
           filter: "apps",
           cat: { id: "Aplikasi", en: "App" },
           short: {
-            id: "Pencatat sesi sinema & arsip tontonan.",
-            en: "Cinema session logger & viewing archive.",
+            id: "Laporan footage untuk kru produksi film.",
+            en: "Camera reports for film crews.",
           },
           full: {
-            id: "Aplikasi pencatatan sesi sinema dan screening secara rapi dengan manajemen katalog dan sinkronisasi cloud.",
-            en: "A clean cinema and screening session logger featuring catalogue management and cloud synchronization.",
+            id: "Pindai folder kamera, tinjau still dan metadata, lalu ekspor laporan ke HTML, PDF, atau Excel.",
+            en: "Scan camera folders, review stills and metadata, then export reports to HTML, PDF, or Excel.",
           },
-          tags: ["Web App", "Production", "Cinema Tracker"],
+          tags: ["Desktop", "Film Production", "Camera Reports"],
         },
         {
           name: "Ask JPS",
@@ -2036,16 +2054,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         {
           name: "TemuStories",
           domain: "temustories.my.id",
-          url: "https://temustories.my.id",
-          filter: "apps",
-          cat: { id: "Aplikasi", en: "App" },
+          filter: "clients",
+          cat: { id: "Proyek klien", en: "Client work" },
           short: {
-            id: "Platform cerita digital & undangan interaktif.",
-            en: "Digital stories & interactive invitations.",
+            id: "Website klien untuk cerita dan undangan.",
+            en: "Client website for stories and invitations.",
           },
           full: {
-            id: "Platform pembuatan halaman cerita digital dan undangan interaktif dengan desain yang bersih dan personal.",
-            en: "A platform for crafting clean, personal digital story pages and interactive event invitations.",
+            id: "Website yang dikembangkan untuk TemuStories, proyek klien di bidang cerita digital dan undangan interaktif.",
+            en: "A client website for TemuStories, a digital stories and interactive invitations project.",
           },
           tags: ["Creative Web", "Digital Invitation"],
         },
@@ -2053,8 +2070,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           name: "Jolie Dame",
           domain: "joliedame.id",
           url: "https://joliedame.id",
-          filter: "retail",
-          cat: { id: "Ritel", en: "Retail" },
+          filter: "clients",
+          cat: { id: "Mitra sistem", en: "Systems partner" },
           short: {
             id: "Mitra pengembangan sistem ritel fashion.",
             en: "Systems development partner in fashion retail.",
@@ -2112,22 +2129,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             en: "Self-hosted n8n workflow engine connecting APIs, webhooks, and databases across services.",
           },
           tags: ["n8n", "Automation", "Webhooks"],
-        },
-        {
-          name: "QwenPaw AI",
-          domain: "qwenpaw.alvinmingguw.biz.id",
-          url: "https://qwenpaw.alvinmingguw.biz.id",
-          filter: "infra",
-          cat: { id: "AI", en: "AI" },
-          short: {
-            id: "Node asisten AI kustom & prompt playground.",
-            en: "Custom AI assistant node & prompt playground.",
-          },
-          full: {
-            id: "Lingkungan eksperimen prompt dan integrasi asisten AI kustom berbasis LLM untuk riset dan produktivitas.",
-            en: "A custom LLM assistant integration and prompt playground for research and daily productivity.",
-          },
-          tags: ["GenAI", "LLM", "Prompting"],
         },
         {
           name: "Diagnostic Debugger",
@@ -2383,14 +2384,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       function openProject(item) {
         showDialog(item.cat[lang] + " · " + item.domain, item.name, [item.full[lang], item.tags.join(" · ")]);
-        const link = document.createElement("a");
-        link.href = item.url;
-        link.target = "_blank";
-        link.rel = "noopener";
-        link.className = "pill solid";
-        link.textContent = label("Kunjungi situs", "Visit website");
-        link.append($(".out").cloneNode(true));
-        $("#modal-actions").append(link);
+        function projectLink(href, copy, primary) {
+          const link = document.createElement("a");
+          link.href = href;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.className = primary ? "pill solid" : "pill";
+          link.textContent = copy;
+          if ($(".out")) link.append($(".out").cloneNode(true));
+          $("#modal-actions").append(link);
+        }
+        if (item.url) projectLink(item.url, label("Kunjungi situs", "Visit website"), !item.purchaseUrl);
+        if (item.purchaseUrl) projectLink(item.purchaseUrl, label("Beli PayBridge", "Get PayBridge"), true);
         if (item === community) monitorServices();
       }
       for (const btn of $$("[data-legal]"))
