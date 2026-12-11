@@ -1,34 +1,33 @@
-# alvinmingguw — Landing Page
+# Alvin Mingguw · Studio Mingguw
 
-Personal landing / portfolio for **alvinmingguw.biz.id**.
-
-This repo replaces the previous setup where the landing page lived inside
-`gki-connect-v2`, so the two projects are now kept fully separate. It is a
-single self-contained static `index.html` (no build step) and is served via
-GitHub Pages.
+Personal portfolio for [alvinmingguw.biz.id](https://alvinmingguw.biz.id).
+Open `index.html` directly or run `python3 -m http.server 3000` and visit
+`http://localhost:3000/`. There is no build step or external asset dependency.
+The SVG illustrations, styles, scripts, and Latin subsets of Bricolage Grotesque
+and DM Sans are embedded in the page with the font licenses.
 
 ## Features
-- 🎵 Personal music & projects showcase
-- 🚀 **Services status monitoring** — the page fetches
-  `https://gkiperumnas.alvinmingguw.biz.id/api/integrations/health` and renders
-  live health cards for **GKI Perumnas Connect** (PostgreSQL, Drive, Calendar,
-  Gmail, Sheets, YouTube, Tuya IoT, email, etc.), refreshing every 60s.
-- 🔗 Links to apps, socials, and other `*.alvinmingguw.biz.id` subdomains.
 
-## Deploy (GitHub Pages)
-Pushing to `main` triggers the included workflow
-(`.github/workflows/pages.yml`) which publishes the site to GitHub Pages.
+- Indonesian and English, light and dark themes, and reduced-motion support.
+  Language and theme choices persist in local storage when available.
+- Selected work, a filterable directory, music channels and electric guitar
+  routing, service pricing, contact links, and studio policies.
+- Open **Ekosistem → GKI Perumnas Connect** for on-demand service status.
+  The dialog fetches `https://connect.gkiperumnas.org/api/integrations/health`
+  immediately and every 60 seconds while open. Closing it stops refreshes and
+  aborts any pending request. Failed checks display an unavailable state.
 
-1. Repo → **Settings → Pages** → Source: *GitHub Actions*.
-2. Open `https://alvinmingguw.github.io/landing/`.
-3. (Optional) point the `alvinmingguw.biz.id` domain / subdomain at the Pages
-   URL via Cloudflare + the repo's custom domain setting.
+## Preview checks
 
-> Note: the current live `alvinmingguw.biz.id` is still served by the
-> `gki-connect-v2` backend (`public/landing-alvin.html`). To go full GitHub
-> Pages, switch the DNS for `alvinmingguw.biz.id` to GitHub Pages and keep this
-> repo in sync, OR keep serving from the backend and treat this repo as the
-> canonical source of truth.
+1. At desktop and mobile widths, follow the work, directory, and contact links.
+   Switch language and theme, reload, and check that both choices persist.
+2. Filter the directory. Open project and policy dialogs and close them with
+   Escape, the close button, or the backdrop.
+3. In the Network panel, verify that loading the page makes no health request.
+   Check the dialog behavior above, including a failed request and reopening.
 
-## Local
-Just open `index.html` in a browser — no dependencies.
+## Deployment
+
+The existing [GitHub Pages workflow](.github/workflows/pages.yml) runs on
+pushes to `main` or manual dispatch. Keep design reviews on preview branches.
+The existing container and service deployment scripts also use `index.html`.
