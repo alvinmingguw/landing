@@ -106,3 +106,7 @@ footer{background:var(--night);color:var(--ivory)}
 ::view-transition-new(root){z-index:1}
 @media(max-width:700px){.gear-poster{transform:none;max-width:485px}}
 @media(max-width:365px){.top-actions{gap:4px}#audio-theme{width:34px;height:34px}.top-store{font-size:12px;padding:6px 7px}.brand{font-size:15px}.gear-poster figcaption{font-size:9px}}
+
+.brand-name{white-space:nowrap}
+@media(max-width:700px){.brand{font-size:17px}.brand strong{display:block}}
+@media(max-width:365px){.brand{font-size:15px;gap:5px}.top-inner{gap:8px}}
