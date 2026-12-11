@@ -14,7 +14,7 @@
     <meta property="og:title" content="Alvin Mingguw — Studio Mingguw" />
     <meta
       property="og:description"
-      content="Proyek digital, musik, konsultasi IT dan audio, serta karya sistem untuk mitra."
+      content="Proyek digital, karya musik, toko gear audio, dan pengembangan sistem untuk mitra."
     />
     <meta property="og:url" content="https://alvinmingguw.biz.id" />
     <link
@@ -1360,6 +1360,45 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       .client-item p { margin: 0; font-size: 15px; }
       .client-item a { margin-top: 10px; width: fit-content; }
       @media (max-width: 700px) { .studio-products, .client-grid { grid-template-columns: 1fr; } .client-item { gap: 10px; } .client-icon { width: 39px; } }
+
+      #modal-actions:not(:empty) { display:flex; gap:10px; flex-wrap:wrap; }
+      .client-icon svg { width:100%; height:auto; }
+      ::view-transition { pointer-events:none; }
+      ::view-transition-group(root) { animation:none; }
+      ::view-transition-new(root) { z-index:1; }
+      .theme-wash { position:fixed; inset:0; z-index:500; pointer-events:none; background:#ffa17e; }
+      .dark .theme-wash { background:#28233c; }
+      .buddy .gaze { transform:translate(var(--gaze-x, 0px),var(--gaze-y, 0px)); }
+      .dark .buddy-lamp { fill:#d3aab7; }
+      @media (prefers-reduced-motion: no-preference) {
+        .buddy .gaze { transition:transform 160ms ease-out; }
+        .buddy[data-reaction] .bob { animation:buddy-nudge 810ms cubic-bezier(.23,.88,.27,1); }
+        .buddy[data-reaction] .blink { animation:buddy-blink 770ms ease-out; }
+        .buddy[data-reaction="night"] .gaze { transform:translate(5px,-6px); }
+        .buddy[data-reaction="day"] .gaze { transform:translate(-4px,-5px); }
+        .buddy[data-reaction] .buddy-lamp { animation:buddy-signal 700ms ease-out; }
+        @keyframes buddy-nudge { 0%,100% { transform:translateY(0) rotate(0); } 27% { transform:translateY(-15px) rotate(-5deg); } 58% { transform:translateY(5px) rotate(2deg); } }
+        @keyframes buddy-blink { 0%,35%,100% { transform:scaleY(1); } 12% { transform:scaleY(.15); } 55% { transform:scaleY(1.23); } }
+        @keyframes buddy-signal { 35% { fill:#ffe392; stroke:#ff704e; } 68% { fill:#f5bd69; } }
+      }
+      .music-shelf { display:grid; grid-template-columns:1.44fr .86fr; gap:18px; margin-top:28px; }
+      .music-feature,.gear-banner { border:1.8px solid var(--ink); border-radius:22px; padding:clamp(19px,3vw,38px); }
+      .music-feature { display:grid; align-items:center; grid-template-columns:minmax(90px,.68fr) minmax(0,1fr); gap:clamp(12px,2.7vw,34px); background:var(--gold);color:#201d1b; }
+      .music-feature .pill.solid { background:#201d1b;color:#fff9ed;border-color:#201d1b;white-space:normal;width:fit-content; }
+      .music-vinyl svg { width:100%;max-width:230px;margin-inline:auto; }
+      .music-feature h3,.gear-banner h3 { font-size:clamp(28px,4vw,48px);line-height:.98;letter-spacing:-.065em;margin:7px 0 10px; }
+      .music-feature p:not(.tag),.gear-banner p:not(.tag) { margin:0;max-width:44ch; }
+      .music-feature a { margin-top:14px;justify-content:space-between; }
+      .listening { border-top:1px solid var(--rule); }
+      .listening a { display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px;padding:13px 7px;border-bottom:1px solid var(--rule);text-decoration:none;min-height:68px; }
+      .listening a:hover { background:var(--surface,transparent);text-decoration:underline; }
+      .listening .tracking { font-size:12px;font-variant-numeric:tabular-nums;opacity:.72; }
+      .listening strong { font-size:22px;letter-spacing:-.035em; }
+      .listening small { display:block;line-height:1.22; }
+      .gear-banner { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;margin-top:18px; }
+      .gear-banner a { width:fit-content;white-space:normal; }
+      @media (max-width:850px) { .music-shelf { grid-template-columns:1fr; } }
+      @media (max-width:410px) { .music-feature { grid-template-columns:1fr; } .music-vinyl svg { margin-inline:0;max-width:92px; } .music-feature h3,.gear-banner h3 { font-size:30px; } }
     </style>
   </head>
   <body>
@@ -1610,17 +1649,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 d="M184 158Q184 133 210 132L332 130Q359 131 359 157V233Q359 258 332 259H207Q184 259 184 234Z"
               />
               <path d="M199 164Q198 147 216 147" stroke="#736d62" stroke-width="5" />
-              <g fill="#fffbee" stroke="none" class="blink">
+              <g class="gaze"><g fill="#fffbee" stroke="none" class="blink">
                 <ellipse cx="231" cy="182" rx="10" ry="21" />
                 <ellipse cx="301" cy="182" rx="10" ry="21" />
-              </g>
+              </g></g>
               <path d="M233 215Q263 250 298 215" stroke="#fffbee" stroke-width="7" />
               <g fill="#ff5938" stroke="none">
                 <ellipse cx="211" cy="210" rx="13" ry="6" />
                 <ellipse cx="320" cy="210" rx="13" ry="6" />
               </g>
               <rect x="268" y="298" width="88" height="9" rx="4.5" fill="#201d1b" stroke-width="2" />
-              <circle cx="193" cy="302" r="9" fill="#ff502d" stroke-width="4" />
+              <circle class="buddy-lamp" cx="193" cy="302" r="9" fill="#ff502d" stroke-width="4" />
               <path d="M398 291v28m10-31v28m10-31v28m10-31v28" stroke-width="4" />
               <!-- Headphones -->
               <path d="M288 46Q405 41 406 170" stroke-width="34" />
@@ -1799,78 +1838,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div id="directory-list"></div>
       </section>
       <section class="block wrap" id="audio">
-        <h2>
-          <svg viewBox="0 0 50 50" aria-hidden="true"><use href="#burst" /></svg>
-          <span data-en="Music &amp; audio">Musik &amp; audio</span>
-        </h2>
-        <div class="music">
-          <div class="amp">
-            <svg aria-hidden="true" viewBox="0 0 180 180">
-              <circle cx="90" cy="90" r="89" fill="#201d1b" />
-              <g fill="none" stroke="#625c56" stroke-width="1.5">
-                <circle cx="90" cy="90" r="76" />
-                <circle cx="90" cy="90" r="71" />
-                <circle cx="90" cy="90" r="66" />
-                <circle cx="90" cy="90" r="52" />
-                <circle cx="90" cy="90" r="47" />
-              </g>
-              <circle cx="90" cy="90" r="36" fill="#ffce54" />
-              <use href="#flower" x="65" y="65" color="#ff502d" />
-              <circle cx="90" cy="90" r="5" fill="#fff9ed" />
-            </svg>
-            <span class="tag" data-en="Electric guitar">Gitar elektrik</span>
-            <h3 data-en="Effects &amp; routing">Efek &amp; routing</h3>
-            <p
-              data-en="When I shape my guitar tone, I experiment with gain staging, mono and stereo routing, and placing effects before the preamp or in the FX loop."
-            >
-              Saat mencari warna suara gitar, saya mencoba pengaturan gain, jalur mono dan stereo, serta
-              posisi efek sebelum preamp atau di FX loop.
-            </p>
-            <div
-              class="chain"
-              data-en="Guitar → Tuner/Drive → Modulation/Delay → Amp/IR → Interface/Mixer → DAW/FOH"
-            >
-              Gitar → Tuner/Drive → Modulation/Delay → Amp/IR → Interface/Mixer → DAW/FOH
-            </div>
+        <div class="section-head">
+          <h2><svg viewBox="0 0 50 50" aria-hidden="true"><use href="#burst" /></svg><span data-en="Music &amp; audio">Musik &amp; audio</span></h2>
+          <a class="textlink" href="./audio/"><span data-en="Shop audio gear">Belanja gear audio</span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a>
+        </div>
+        <div class="music-shelf">
+          <article class="music-feature">
+            <div class="music-vinyl" aria-hidden="true"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="87" fill="#201d1b"/><g fill="none" stroke="#817264" stroke-width="1"><circle cx="90" cy="90" r="76"/><circle cx="90" cy="90" r="66"/><circle cx="90" cy="90" r="54"/></g><circle cx="90" cy="90" r="34" fill="#ffce54"/><use href="#flower" x="65" y="65" color="#ff502d"/><circle cx="90" cy="90" r="4" fill="#fff9ed"/></svg></div>
+            <div><p class="tag" data-en="Play · record · listen">Main · rekam · dengarkan</p><h3 data-en="From strings to speakers.">Dari senar ke speaker.</h3><p data-en="Follow my playing, original instrumentals, and collaborations on the channels where I share them.">Demo gitar, instrumental orisinal, dan kolaborasi. Dengarkan dan tonton langsung di kanalnya.</p><a href="https://www.youtube.com/@SatchVanni" class="pill solid"><span data-en="Watch on YouTube">Tonton di YouTube</span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a></div>
+          </article>
+          <div class="listening">
+            <a href="https://soundcloud.com/alvinmingguw"><span class="tracking" aria-hidden="true">01</span><span><strong>SoundCloud</strong><small data-en="Listen to originals and instrumentals">Dengarkan karya orisinal dan instrumental</small></span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a>
+            <a href="https://www.bandlab.com/alvinmingguw"><span class="tracking" aria-hidden="true">02</span><span><strong>BandLab</strong><small data-en="Explore recordings and collaborations">Jelajahi rekaman dan kolaborasi</small></span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a>
+            <a href="https://linktr.ee/alvinmingguw"><span class="tracking" aria-hidden="true">03</span><span><strong>Linktree</strong><small data-en="Browse all music links">Lihat semua tautan musik</small></span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a>
           </div>
-          <div class="channels">
-            <a href="./audio/">
-              <span>Studio Mingguw Audio<small data-en="Gear catalog and preorder guide">Katalog gear dan panduan preorder</small></span>
-              <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
-            </a>
-            <a href="https://soundcloud.com/alvinmingguw" target="_blank" rel="noopener">
-              <span>
-                SoundCloud
-                <small data-en="Original tracks and instrumentals">Trek orisinal dan instrumental</small>
-              </span>
-              <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
-            </a>
-            <a href="https://www.bandlab.com/alvinmingguw" target="_blank" rel="noopener">
-              <span>
-                BandLab
-                <small data-en="Multitrack recordings and collaborations">
-                  Rekaman multitrack dan kolaborasi
-                </small>
-              </span>
-              <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
-            </a>
-            <a href="https://www.youtube.com/@SatchVanni" target="_blank" rel="noopener">
-              <span>
-                YouTube
-                <small data-en="Guitar demos and live performances · @SatchVanni">
-                  Demo gitar dan sesi live · @SatchVanni
-                </small>
-              </span>
-              <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
-            </a>
-            <a href="https://linktr.ee/alvinmingguw" target="_blank" rel="noopener">
-              <span>
-                Linktree
-                <small data-en="All releases and channels">Semua rilisan dan kanal musik</small>
-              </span>
-              <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
-            </a>
-          </div>
+        </div>
+        <div class="gear-banner">
+          <div><p class="tag">Studio Mingguw Audio</p><h3 data-en="A shop for your next setup.">Toko gear buat setup berikutnya.</h3><p data-en="Audio, music and guitar gear by preorder. Buy on Tokopedia.">Gear audio, musik, dan gitar lewat preorder. Pesan di Tokopedia.</p></div>
+          <a class="pill" href="./audio/"><span data-en="Explore the shop">Lihat toko audio</span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a>
         </div>
       </section>
       <section class="block wrap" id="layanan">
@@ -1890,13 +1875,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </article>
           <article>
             <div>
-              <h3 data-en="IT, cloud, audio &amp; music consulting">
-                Konsultasi IT, cloud, audio &amp; musik
-              </h3>
+              <h3 data-en="IT &amp; cloud consulting">Konsultasi IT &amp; cloud</h3>
               <p
-                data-en="Cloud architecture, workflow automation, AI/RAG, sound systems, and music production."
+                data-en="Cloud architecture, workflow automation, and AI/RAG."
               >
-                Arsitektur cloud, otomasi alur kerja, AI/RAG, tata suara, dan produksi musik.
+                Arsitektur cloud, otomasi alur kerja, dan AI/RAG.
               </p>
             </div>
             <strong data-en="From Rp 500,000/session">Mulai Rp 500.000/sesi</strong>
@@ -1971,6 +1954,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div>
     </dialog>
 
+    <script src="./audio/theme.js?v=studio-r1"></script>
     <script>
       const ecosystem = [
         {
@@ -2285,36 +2269,38 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           save("lang", btn.lang);
           setLanguage(btn.lang);
         };
+      const buddy = $(".buddy");
+      const eyes = $(".buddy .gaze");
+      let reactionTimer;
       function syncTheme() {
         const dark = root.classList.contains("dark");
         theme.setAttribute("aria-pressed", dark);
         $('meta[name="theme-color"]').content = dark ? "#211f1e" : "#fff9ed";
       }
-      theme.onclick = () => {
-        const toggle = () => {
-          const dark = root.classList.toggle("dark");
-          save("theme", dark ? "dark" : "light");
-          syncTheme();
-        };
-        if (!document.startViewTransition || reduce.matches) return toggle();
-        const rect = theme.getBoundingClientRect();
-        const center = rect.left + rect.width / 2 + "px " + (rect.top + rect.height / 2) + "px";
-        document
-          .startViewTransition(toggle)
-          .ready.then(() => {
-            root.animate(
-              { clipPath: ["circle(0 at " + center + ")", "circle(150% at " + center + ")"] },
-              {
-                duration: 580,
-                easing: "cubic-bezier(.22,1,.36,1)",
-                pseudoElement: "::view-transition-new(root)",
-              },
-            );
-          })
-          .catch(() => {
-            /* Rapid toggles can skip the transition. */
-          });
-      };
+      function reactToTheme(dark) {
+        clearTimeout(reactionTimer);
+        delete buddy.dataset.reaction;
+        void buddy.getBoundingClientRect();
+        buddy.dataset.reaction = dark ? "night" : "day";
+        reactionTimer = setTimeout(() => delete buddy.dataset.reaction, 820);
+      }
+      if (window.installStudioTheme) installStudioTheme(theme, {onTheme: syncTheme, onReaction: reactToTheme});
+      else theme.addEventListener("click", () => {
+        const dark = root.classList.toggle("dark");
+        save("theme", dark ? "dark" : "light");
+        syncTheme();
+        if (!reduce.matches) reactToTheme(dark);
+      });
+      buddy.addEventListener("pointermove", (event) => {
+        if (reduce.matches || event.pointerType === "touch" || buddy.dataset.reaction) return;
+        const r = buddy.getBoundingClientRect();
+        eyes.style.setProperty("--gaze-x", Math.max(-7, Math.min(7, ((event.clientX-r.left)/r.width-.48)*23))+"px");
+        eyes.style.setProperty("--gaze-y", Math.max(-6, Math.min(6, ((event.clientY-r.top)/r.height-.38)*18))+"px");
+      });
+      buddy.addEventListener("pointerleave", () => {
+        eyes.style.removeProperty("--gaze-x");
+        eyes.style.removeProperty("--gaze-y");
+      });
       function showMenu(isOpen) {
         menu.classList.toggle("open", isOpen);
         menuBtn.setAttribute("aria-expanded", isOpen);
