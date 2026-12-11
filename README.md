@@ -38,6 +38,6 @@ The catalog is at `/audio/` (normal directory index; Nginx redirects `/audio` to
 
 Edit `audio/inventory.js` to publish one confirmed preorder listing. Use the exact `https://www.tokopedia.com/studiomingguw/<product-slug>` URL and confirmed deadline in WIB (`YYYY-MM-DDTHH:mm:ss+07:00`), actual shipping estimate, and warranty terms. Photos must be licensed local files under `audio/images/`. Expired, non-open, incomplete or invalid entries are not shown. Price and inventory stay in Tokopedia; the website takes no payment, signup, or personal information.
 
-Validation: `node --experimental-default-type=module --test tests/audio-catalog.test.mjs` (Node 20+).
+Validation: `node --test tests/audio-catalog.test.mjs` (Node 22.7+).
 
 Local preview: `python3 -m http.server 4178` then open `http://localhost:4178/audio/`. For the legacy systemd alternative, `deploy.sh` copies the same directory; the host's untracked `server.js` must already serve directory index and module MIME types before using that route in production.
