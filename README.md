@@ -31,3 +31,13 @@ and DM Sans are embedded in the page with the font licenses.
 The existing [GitHub Pages workflow](.github/workflows/pages.yml) runs on
 pushes to `main` or manual dispatch. Keep design reviews on preview branches.
 The existing container and service deployment scripts also use `index.html`.
+
+## Studio Mingguw Audio
+
+The catalog is at `/audio/` (normal directory index; Nginx redirects `/audio` to it). The root site and links also work on the GitHub Pages project mirror. The Dockerfile copies the static directory with no additional packages or runtime service.
+
+Edit `audio/inventory.js` to publish one confirmed preorder listing. Use the exact `https://www.tokopedia.com/studiomingguw/<product-slug>` URL and confirmed deadline in WIB (`YYYY-MM-DDTHH:mm:ss+07:00`), actual shipping estimate, and warranty terms. Photos must be licensed local files under `audio/images/`. Expired, non-open, incomplete or invalid entries are not shown. Price and inventory stay in Tokopedia; the website takes no payment, signup, or personal information.
+
+Validation: `node --experimental-default-type=module --test tests/audio-catalog.test.mjs` (Node 20+).
+
+Local preview: `python3 -m http.server 4178` then open `http://localhost:4178/audio/`. For the legacy systemd alternative, `deploy.sh` copies the same directory; the host's untracked `server.js` must already serve directory index and module MIME types before using that route in production.

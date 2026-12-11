@@ -5,6 +5,8 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 echo "[deploy] syncing $DIR -> /app/alvin-landing"
 cp "$DIR/index.html" /app/alvin-landing/index.html
 cp "$DIR/README.md" /app/alvin-landing/README.md
+mkdir -p /app/alvin-landing/audio
+cp -R "$DIR/audio/." /app/alvin-landing/audio/
 echo "[deploy] restarting alvin-landing.service"
 systemctl restart alvin-landing.service
 echo "[deploy] done."
