@@ -1368,6 +1368,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ::view-transition-new(root) { z-index:1; }
       .theme-wash { position:fixed; inset:0; z-index:500; pointer-events:none; background:#ffa17e; }
       .dark .theme-wash { background:#28233c; }
+      .buddy {
+        --visor-top: #fffefa;
+        --visor-bottom: #f4ecda;
+        --visor-ink: #201d1b;
+        --visor-glint: #c3b59a;
+      }
+      .dark .buddy {
+        --visor-top: #302b35;
+        --visor-bottom: #201d25;
+        --visor-ink: #fffbee;
+        --visor-glint: #736a77;
+      }
+      .buddy-visor-top { stop-color:var(--visor-top); }
+      .buddy-visor-bottom { stop-color:var(--visor-bottom); }
+      .buddy .blink { fill:var(--visor-ink); }
+      .buddy-mouth { stroke:var(--visor-ink); }
+      .buddy-glint { stroke:var(--visor-glint); }
       .buddy .gaze { transform:translate(var(--gaze-x, 0px),var(--gaze-y, 0px)); }
       .dark .buddy-lamp { fill:#d3aab7; }
       @media (prefers-reduced-motion: no-preference) {
@@ -1531,6 +1548,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           stroke-width="5"
         >
           <defs>
+            <linearGradient id="buddy-visor-tone" x2="0" y2="1">
+              <stop class="buddy-visor-top" offset="0" stop-color="#fffefa" />
+              <stop class="buddy-visor-bottom" offset="1" stop-color="#f4ecda" />
+            </linearGradient>
             <pattern id="dot" width="6" height="6" patternUnits="userSpaceOnUse">
               <circle cx="2" cy="2" r="1.4" fill="#201d1b" stroke="none" />
             </pattern>
@@ -1638,6 +1659,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 stroke="none"
                 d="M374 105L426 124L436 312L416 331L366 343Z"
               />
+              <!-- Tiny cat-ear tabs, part of the CRT cabinet -->
+              <g class="buddy-ears">
+                <path fill="#fffae9" d="M176 101L177 69Q178 62 184 66L222 96ZM316 95L347 65Q353 59 355 67L362 102Z" />
+                <path fill="#ffad91" stroke="none" d="M183 79L205 96L183 96ZM346 78L352 96L330 96Z" />
+              </g>
               <rect x="154" y="94" width="230" height="251" rx="27" fill="#fffae9" />
               <path stroke="#e5dac3" stroke-width="7" d="M164 309Q161 336 185 336H355Q376 336 375 314" />
               <path
@@ -1645,15 +1671,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 d="M175 151Q175 121 202 120L329 119Q362 118 362 152L361 236Q361 262 332 263H202Q175 262 175 236Z"
               />
               <path
-                fill="#201d1b"
+                class="buddy-visor"
+                fill="url(#buddy-visor-tone)"
                 d="M184 158Q184 133 210 132L332 130Q359 131 359 157V233Q359 258 332 259H207Q184 259 184 234Z"
               />
-              <path d="M199 164Q198 147 216 147" stroke="#736d62" stroke-width="5" />
+              <path class="buddy-glint" d="M199 164Q198 147 216 147" stroke="#c3b59a" stroke-width="5" />
               <g class="gaze"><g fill="#fffbee" stroke="none" class="blink">
                 <ellipse cx="231" cy="182" rx="10" ry="21" />
                 <ellipse cx="301" cy="182" rx="10" ry="21" />
               </g></g>
-              <path d="M233 215Q263 250 298 215" stroke="#fffbee" stroke-width="7" />
+              <path class="buddy-mouth" d="M233 215Q263 250 298 215" stroke="#201d1b" stroke-width="7" />
               <g fill="#ff5938" stroke="none">
                 <ellipse cx="211" cy="210" rx="13" ry="6" />
                 <ellipse cx="320" cy="210" rx="13" ry="6" />
