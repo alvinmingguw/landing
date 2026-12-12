@@ -7,8 +7,8 @@ h1,h2,h3,p,figure{margin:0}a{color:inherit;text-underline-offset:4px}button,inpu
 .skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip:focus{display:block;padding:10px 20px;background:var(--orange);color:var(--ink);font-weight:800}
 .top,.hero{background:var(--night);color:var(--ivory)}
-.top{border-bottom:1px solid #35312c}
-.top-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:78px}
+.top{position:sticky;top:0;z-index:20;border-bottom:1px solid #35312c}
+.top-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:72px}
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:19px;line-height:1.15;letter-spacing:-.055em;font-weight:760}
 .brand svg{flex:none}
 .brand strong{color:var(--orange)}
@@ -29,7 +29,7 @@ h1,h2,h3,p,figure{margin:0}a{color:inherit;text-underline-offset:4px}button,inpu
 .button.outline{border:1px solid #7d6557;background:#fff9ed;color:var(--ink)}
 .button.primary:hover{background:#ffc2af}.button.outline:hover{background:#f0dfcb}
 .external-icon{display:inline-block;flex:none;vertical-align:-.13em}.quiet{font-size:14px;font-weight:680;color:#eee2d0;text-decoration:none}
-.section{padding-block:65px;scroll-margin-top:14px}
+.section{padding-block:65px;scroll-margin-top:88px}
 .section-head{display:flex;justify-content:space-between;align-items:end;gap:22px;margin-bottom:23px}
 .section-head h2{font-size:clamp(36px,5.6vw,64px);font-weight:800;margin-top:5px;letter-spacing:-.056em;line-height:1.02}
 .section-head .eyebrow{color:var(--rust)}
