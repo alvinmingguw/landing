@@ -1864,7 +1864,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <section id="studio-lab" class="client-work" aria-labelledby="lab-title">
           <div class="client-heading">
             <div>
-              <span class="tag" data-en="In development">Dalam pengembangan</span>
+              <span class="tag" data-en="Apps and tools">Aplikasi &amp; alat</span>
               <h3 id="lab-title">Studio Lab</h3>
             </div>
           </div>
@@ -1894,7 +1894,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 <span class="textlink"><span data-en="See preview">Lihat pratinjau</span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></span>
               </div>
             </a>
-            <a class="card" id="orchestravision" href="https://orchestravision.alvinmingguw.biz.id/">
+            <a class="card" id="orchestravision" href="https://orchestravision.alvinmingguw.biz.id/app/">
               <div class="poster">
                 <svg viewBox="0 0 320 160" aria-hidden="true" stroke="#100f1d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
                   <path d="M70 94a94 86 0 0 1 180 0l-90 37Z" fill="#100f1d"/>
@@ -1916,11 +1916,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </div>
               <div class="caption">
                 <h4>OrchestraVision</h4>
-                <p data-en="Watch MIDI light up each section of the orchestra.">Ikuti tiap kelompok instrumen di peta panggung.</p>
-                <span class="textlink"><span data-en="See preview">Lihat pratinjau</span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></span>
+                <p data-en="Open MIDI or MusicXML and follow each section on the stage map.">Buka MIDI atau MusicXML dan ikuti tiap bagian di peta panggung.</p>
+                <span class="textlink"><span data-en="Open viewer">Buka viewer</span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></span>
               </div>
             </a>
-            <a class="card" id="loudnessalert" href="https://loudnessalert.alvinmingguw.biz.id/">
+            <a class="card" id="loudnessalert" data-release="desktop" href="https://loudnessalert.alvinmingguw.biz.id/">
               <div class="poster">
                 <svg viewBox="0 0 320 160" aria-hidden="true" stroke="#191c20" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
                   <g transform="rotate(6 160 80)">
@@ -1940,10 +1940,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               <div class="caption">
                 <h4>LoudnessAlert</h4>
                 <p data-en="Catch loud peaks and tell silence from a lost signal.">Pantau volume dan kenali saat sinyal terputus.</p>
-                <span class="textlink"><span data-en="See preview">Lihat pratinjau</span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></span>
+                <span class="textlink"><span data-en="Download for Mac">Unduh untuk Mac</span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></span>
               </div>
             </a>
-            <a class="card" id="aerocrash" href="https://aerocrash.alvinmingguw.biz.id/">
+            <a class="card" id="aerocrash" href="https://aerocrash.alvinmingguw.biz.id/app/">
               <div class="poster">
                 <svg viewBox="0 0 320 160" aria-hidden="true" stroke="#101e37" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
                   <circle cx="161" cy="80" r="63" fill="#245beb"/>
@@ -1959,8 +1959,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </div>
               <div class="caption">
                 <h4>AeroCrash Insight</h4>
-                <p data-en="Explore aviation safety through simulated incidents.">Jelajahi data simulasi insiden penerbangan.</p>
-                <span class="textlink"><span data-en="See preview">Lihat pratinjau</span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></span>
+                <p data-en="Import CSV, compare groups of incidents, and export summaries.">Impor CSV, bandingkan kelompok insiden, dan ekspor ringkasan.</p>
+                <span class="textlink"><span data-en="Open workspace">Buka workspace</span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></span>
               </div>
             </a>
           </div>
@@ -2132,7 +2132,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           domain: card.hostname,
           url: card.href,
           filter: "apps",
-          cat: { id: "Pratinjau", en: "Preview" },
+          cat: card.dataset.release === "desktop" ? { id: "Aplikasi Mac", en: "Mac app" } : card.pathname === "/app/" ? { id: "Aplikasi web", en: "Web app" } : { id: "Pratinjau", en: "Preview" },
           short: { id: summary.textContent, en: summary.dataset.en },
           full,
           tags,
@@ -2178,12 +2178,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           en: "Follow an orchestra on a stage map. Highlight sections from MIDI data and project the map on a second screen.",
         }, ["MIDI", "Stage display"]),
         labProject("loudnessalert", {
-          id: "Lihat kapan suara melewati batas yang kamu tetapkan. Coba skenario hening dan sinyal terputus di konsol simulasi.",
-          en: "See when sound crosses your chosen threshold. Try silence and signal loss in a simulated monitoring console.",
-        }, ["Audio", "SPL", "Loudness"]),
+          id: "Pantau peak, RMS, dan batas level dari Mac Apple Silicon. Simulasi web tersedia tanpa mikrofon.",
+          en: "Monitor peak, RMS, and level thresholds on Apple Silicon. The browser simulation does not use your microphone.",
+        }, ["Audio", "dBFS", "macOS"]),
         labProject("aerocrash", {
-          id: "Telusuri contoh insiden penerbangan lewat linimasa dan filter. Pratinjau ini menggunakan data simulasi.",
-          en: "Explore sample aviation incidents with a timeline and filters. This preview uses simulated data.",
+          id: "Jelajahi data contoh atau impor CSV sendiri. File diproses di browser dan tidak diunggah.",
+          en: "Explore sample records or import your own CSV. Files are processed locally in your browser and not uploaded.",
         }, ["Aviation safety", "Data visualization"]),
         {
           name: "Ask JPS",
