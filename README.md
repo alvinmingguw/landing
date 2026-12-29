@@ -1,43 +1,44 @@
 # Alvin Mingguw · Studio Mingguw
 
-Personal portfolio for [alvinmingguw.biz.id](https://alvinmingguw.biz.id).
+Personal portfolio and product directory for [alvinmingguw.biz.id](https://alvinmingguw.biz.id).
 Open `index.html` directly or run `python3 -m http.server 3000` and visit
-`http://localhost:3000/`. There is no build step or external asset dependency.
-The SVG illustrations, styles, scripts, and Latin subsets of Bricolage Grotesque
-and DM Sans are embedded in the page with the font licenses.
+`http://localhost:3000/`. There is no build step or external font dependency.
+The SVG illustrations, styles, scripts, Latin subsets of Bricolage Grotesque
+and DM Sans (with SIL OFL licenses), and optimized product screenshots under
+`assets/screenshots/` are self-hosted in this repository.
 
 ## Features
 
-- Indonesian and English, light and dark themes, and reduced-motion support.
-  Language and theme choices persist in local storage when available.
-- Selected work, a filterable directory, music channels and electric guitar
-  routing, service pricing, contact links, and studio policies.
-- Open **Ekosistem → GKI Perumnas Connect** for on-demand service status.
-  The dialog fetches `https://connect.gkiperumnas.org/api/integrations/health`
-  immediately and every 60 seconds while open. Closing it stops refreshes and
-  aborts any pending request. Failed checks display an unavailable state.
+- Indonesian and English, light and dark themes, skip link, and reduced-motion support.
+  Language, theme, and analytics preferences persist in `localStorage` when available.
+- **Stable releases**: SlatePurr (`v1.0.29`), PayBridge, Barengan, Studio Mingguw Audio,
+  and GKI Presenter (`v0.1.12`).
+- **Previews & Studio Lab** (clearly separated from stable): PointerSmith (`v1.0.1`),
+  OrchestraVision (`Web + 2.0.4 Preview`), LoudnessAlert (`Web Sim + 0.7 Preview`),
+  AeroCrash Insight (`Web + 0.5.1 Preview`), and Stagebox Manager (`v0.1.1 Read-Only`).
+- **Client & community work**: Jolie Dame, TemuStories, and GKI Perumnas Connect
+  (with on-demand service status fetching `https://connect.gkiperumnas.org/api/integrations/health`
+  only while its dialog is open).
+- **Cookie-free aggregate analytics & consent**: No tracking cookies are set.
+  Optional cookie-free Cloudflare Web Analytics respects Global Privacy Control (GPC)
+  and Do Not Track (DNT) signals for client-side beacon loading, with a compact consent
+  notice and a footer **Privacy & Analytics** dialog.
 
-## Preview checks
+## Validation
 
-1. At desktop and mobile widths, follow the work, directory, and contact links.
-   Switch language and theme, reload, and check that both choices persist.
-2. Filter the directory. Open project and policy dialogs and close them with
-   Escape, the close button, or the backdrop.
-3. In the Network panel, verify that loading the page makes no health request.
-   Check the dialog behavior above, including a failed request and reopening.
+Run all automated tests (Node 22.7+):
+
+```sh
+node --test tests/*.test.mjs
+```
 
 ## Deployment
 
-The existing [GitHub Pages workflow](.github/workflows/pages.yml) runs on
-pushes to `main` or manual dispatch. Keep design reviews on preview branches.
-The existing container and service deployment scripts also use `index.html`.
+- **GitHub Pages**: [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs on pushes to `main` or manual dispatch.
+- **Dokploy / Nginx**: [`Dockerfile`](Dockerfile) copies `index.html`, `assets/`, and `audio/` into `/usr/share/nginx/html/`.
+- **Legacy systemd**: [`deploy.sh`](deploy.sh) syncs the same files to `/app/alvin-landing/`.
 
 ## Studio Mingguw Audio
 
-The catalog is at `/audio/` (normal directory index; Nginx redirects `/audio` to it). The root site and links also work on the GitHub Pages project mirror. The Dockerfile copies the static directory with no additional packages or runtime service.
-
-Edit `audio/inventory.js` to publish one confirmed preorder listing. Use the exact `https://www.tokopedia.com/studiomingguw/<product-slug>` URL and confirmed deadline in WIB (`YYYY-MM-DDTHH:mm:ss+07:00`), actual shipping estimate, and warranty terms. Photos must be licensed local files under `audio/images/`. Expired, non-open, incomplete or invalid entries are not shown. Price and inventory stay in Tokopedia; the website takes no payment, signup, or personal information.
-
-Validation: `node --test tests/audio-catalog.test.mjs` (Node 22.7+).
-
-Local preview: `python3 -m http.server 4178` then open `http://localhost:4178/audio/`. For the legacy systemd alternative, `deploy.sh` copies the same directory; the host's untracked `server.js` must already serve directory index and module MIME types before using that route in production.
+The catalog is at `/audio/`. Edit `audio/inventory.js` to publish one confirmed preorder listing.
+Price and inventory stay in Tokopedia; the website takes no payment, signup, or personal information.
