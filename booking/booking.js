@@ -119,17 +119,37 @@ export function formatLocalTime(startUtc, userTz) {
   }
 }
 
-export function formatDateLong(startUtc, lang) {
-  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", {
-    timeZone: "Asia/Jakarta",
-    weekday: "long",
+export function getWeekOfMonth(dateStr) {
+  const [y, m, d] = String(dateStr).split("-").map(Number);
+  const firstDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // Mon=0..Sun=6
+  return Math.floor((firstDow + d - 1) / 7) + 1;
+}
+
+export function formatDayHeader(dateStr, lang) {
+  const [y, m, d] = String(dateStr).split("-").map(Number);
+  const wk = getWeekOfMonth(dateStr);
+  const dayDate = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", {
+    weekday: lang === "en" ? "short" : "long",
     day: "numeric",
-    month: "long",
+    month: "short",
     year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(y, m - 1, d)));
+  const weekBadge = lang === "en" ? `Week ${wk}` : `Minggu ke-${wk}`;
+  return { dayDate, weekBadge, week: wk, combined: `${dayDate} (${weekBadge})` };
+}
+
+export function formatDateLong(startUtc, lang) {
+  const shifted = new Date(Date.parse(startUtc) + 7 * 60 * 60 * 1000);
+  const dateStr = shifted.toISOString().slice(0, 10);
+  const timeStr = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta",
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-  }).format(new Date(startUtc)) + " WIB";
+  }).format(new Date(startUtc));
+  const { combined } = formatDayHeader(dateStr, lang);
+  return `${combined} · ${timeStr} WIB`;
 }
 
 function el(tag, attrs = {}, children = []) {
@@ -169,6 +189,8 @@ function initBooking() {
     days: [],
     selectedDate: null,
     selectedSlot: null,
+    viewYear: null,
+    viewMonth: null,
     loading: false,
     failed: false,
     submitting: false,
@@ -204,6 +226,11 @@ function initBooking() {
       if (!state.selectedDate || !state.days.some((d) => d.date === state.selectedDate)) {
         const firstOpen = state.days.find((d) => d.slots.some((s) => s.available)) || state.days[0];
         state.selectedDate = firstOpen ? firstOpen.date : null;
+      }
+      if (state.selectedDate) {
+        const [sy, sm] = state.selectedDate.split("-").map(Number);
+        state.viewYear = sy;
+        state.viewMonth = sm - 1;
       }
     } catch {
       state.failed = true;
@@ -279,52 +306,98 @@ function initBooking() {
         const dayMap = new Map(state.days.map((d) => [d.date, d]));
         const firstDate = state.days[0]?.date;
         const lastDate = state.days[state.days.length - 1]?.date;
-        const monthLabel = firstDate
-          ? new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", {
-              month: "long",
-              year: "numeric",
-              timeZone: "UTC",
-            }).format(new Date(firstDate + "T00:00:00Z"))
-          : "";
+        const minYM = firstDate ? Number(firstDate.slice(0, 4)) * 12 + (Number(firstDate.slice(5, 7)) - 1) : 0;
+        const maxYM = lastDate ? Number(lastDate.slice(0, 4)) * 12 + (Number(lastDate.slice(5, 7)) - 1) : 0;
+        let viewY = state.viewYear ?? (firstDate ? Number(firstDate.slice(0, 4)) : 2026);
+        let viewM = state.viewMonth ?? (firstDate ? Number(firstDate.slice(5, 7)) - 1 : 11);
+        const curYM = viewY * 12 + viewM;
+
+        const monthLabel = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", {
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        }).format(new Date(Date.UTC(viewY, viewM, 1)));
+
+        const prevBtn = el("button", {
+          type: "button",
+          class: "bk-nav-btn",
+          disabled: !firstDate || curYM <= minYM,
+          "aria-label": lang === "en" ? "Previous month" : "Bulan sebelumnya",
+          text: "‹",
+          onclick: () => {
+            const d = new Date(Date.UTC(viewY, viewM - 1, 1));
+            state.viewYear = d.getUTCFullYear();
+            state.viewMonth = d.getUTCMonth();
+            render();
+          },
+        });
+        const nextBtn = el("button", {
+          type: "button",
+          class: "bk-nav-btn",
+          disabled: !lastDate || curYM >= maxYM,
+          "aria-label": lang === "en" ? "Next month" : "Bulan berikutnya",
+          text: "›",
+          onclick: () => {
+            const d = new Date(Date.UTC(viewY, viewM + 1, 1));
+            state.viewYear = d.getUTCFullYear();
+            state.viewMonth = d.getUTCMonth();
+            render();
+          },
+        });
 
         const calGrid = el("div", { class: "bk-cal-grid" });
-        const dows = lang === "en" ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+        const dows = lang === "en"
+          ? ["W", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+          : ["M", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
         for (const d of dows) calGrid.append(el("span", { class: "bk-dow", text: d }));
 
-        if (firstDate && lastDate) {
-          const startD = new Date(firstDate + "T00:00:00Z");
-          const endD = new Date(lastDate + "T00:00:00Z");
-          const startDow = (startD.getUTCDay() + 6) % 7; // Mon=0
-          for (let i = 0; i < startDow; i++) calGrid.append(el("span"));
-          for (let cur = new Date(startD); cur <= endD; cur.setUTCDate(cur.getUTCDate() + 1)) {
-            const key = cur.toISOString().slice(0, 10);
-            const dayData = dayMap.get(key);
-            const openCount = dayData ? dayData.slots.filter((s) => s.available).length : 0;
-            calGrid.append(
-              el("button", {
-                type: "button",
-                class: openCount > 0 ? "bk-day has-slots" : "bk-day",
-                disabled: openCount === 0,
-                "aria-pressed": String(state.selectedDate === key),
-                "aria-label": `${key} (${openCount})`,
-                text: String(cur.getUTCDate()),
-                onclick: () => {
-                  state.selectedDate = key;
-                  state.selectedSlot = null;
-                  state.error = "";
-                  render();
-                },
-              }),
-            );
+        const firstOfMonth = new Date(Date.UTC(viewY, viewM, 1));
+        const daysInMonth = new Date(Date.UTC(viewY, viewM + 1, 0)).getUTCDate();
+        const leadBlanks = (firstOfMonth.getUTCDay() + 6) % 7; // Mon=0..Sun=6
+        const totalCells = Math.ceil((leadBlanks + daysInMonth) / 7) * 7;
+        const wkPrefix = lang === "en" ? "W" : "M";
+
+        for (let idx = 0; idx < totalCells; idx++) {
+          if (idx % 7 === 0) {
+            calGrid.append(el("span", { class: "bk-wk", text: `${wkPrefix}${Math.floor(idx / 7) + 1}` }));
           }
+          const dayNum = idx - leadBlanks + 1;
+          if (dayNum < 1 || dayNum > daysInMonth) {
+            calGrid.append(el("span"));
+            continue;
+          }
+          const key = `${viewY}-${String(viewM + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
+          const dayData = dayMap.get(key);
+          const openCount = dayData ? dayData.slots.filter((s) => s.available).length : 0;
+          const info = formatDayHeader(key, lang);
+          calGrid.append(
+            el("button", {
+              type: "button",
+              class: openCount > 0 ? "bk-day has-slots" : "bk-day",
+              disabled: openCount === 0,
+              "aria-pressed": String(state.selectedDate === key),
+              "aria-label": `${info.combined} (${openCount})`,
+              text: String(dayNum),
+              onclick: () => {
+                state.selectedDate = key;
+                state.selectedSlot = null;
+                state.error = "";
+                render();
+              },
+            }),
+          );
         }
 
         const calPanel = el("div", { class: "bk-panel" }, [
-          el("div", { class: "bk-cal-head" }, [el("span", { text: monthLabel }), el("span", { text: "WIB (UTC+7)" })]),
+          el("div", { class: "bk-cal-head" }, [
+            el("div", { class: "bk-month-nav" }, [prevBtn, el("span", { text: monthLabel }), nextBtn]),
+            el("span", { class: "bk-sub", text: "WIB" }),
+          ]),
           calGrid,
         ]);
 
         const activeDay = state.selectedDate ? dayMap.get(state.selectedDate) : null;
+        const activeInfo = state.selectedDate ? formatDayHeader(state.selectedDate, lang) : null;
         const slotList = el("div", { class: "bk-slots-list" });
         if (activeDay && activeDay.slots.length) {
           for (const slot of activeDay.slots) {
@@ -353,7 +426,10 @@ function initBooking() {
         }
 
         const slotsPanel = el("div", { class: "bk-panel" }, [
-          el("p", { class: "bk-slots-title", text: state.selectedDate || t.pickTime }),
+          el("div", { class: "bk-slots-head" }, [
+            el("p", { class: "bk-slots-title", text: activeInfo ? activeInfo.dayDate : t.pickTime }),
+            activeInfo ? el("span", { class: "bk-wk-badge", text: activeInfo.weekBadge }) : null,
+          ]),
           slotList,
           el("p", { class: "bk-tz", text: userTz !== "Asia/Jakarta" ? `Timezone: ${userTz}` : "Asia/Jakarta (WIB)" }),
         ]);
@@ -362,7 +438,10 @@ function initBooking() {
         if (state.error) bodyNodes.push(el("p", { class: "bk-error", role: "alert", text: state.error }));
         bodyNodes.push(
           el("div", { class: "bk-footer" }, [
-            el("span", { class: "bk-sub", text: state.selectedSlot ? `${topicLabel} · ${state.selectedDate} ${state.selectedSlot.wibTime} WIB` : "" }),
+            el("span", {
+              class: "bk-sub",
+              text: state.selectedSlot && activeInfo ? `${topicLabel} · ${activeInfo.combined} · ${state.selectedSlot.wibTime} WIB` : "",
+            }),
             el("button", {
               type: "button",
               class: "btn-sm primary",

@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  DEFAULT_CONFIG,
   buildBookingIcs,
   buildGoogleCalendarUrl,
   buildHostFeedIcs,
   generateDaySlots,
+  getWeekOfMonth,
   parseIcsBusyRanges,
+  renderAdminHtml,
   validateBookingInput,
 } from "../workers/booking/worker.js";
+import { formatDayHeader } from "../booking/booking.js";
 
 test("generateDaySlots respects WIB weekdays, Saturday, Sunday, lead time, and booked slots", () => {
   // Saturday 2027-01-02 00:00 UTC = 07:00 WIB
@@ -116,4 +120,49 @@ test("parseIcsBusyRanges parses active events and skips cancelled events", () =>
   const ranges = parseIcsBusyRanges(sample);
   assert.equal(ranges.length, 1);
   assert.equal(ranges[0].startMs, Date.parse("2027-01-04T03:00:00.000Z"));
+});
+
+test("getWeekOfMonth and formatDayHeader compute accurate day and week-of-month", () => {
+  assert.equal(getWeekOfMonth("2026-12-30"), 5);
+  assert.equal(getWeekOfMonth("2027-01-01"), 1);
+  assert.equal(getWeekOfMonth("2027-01-05"), 2);
+
+  const dec30Id = formatDayHeader("2026-12-30", "id");
+  assert.equal(dec30Id.weekBadge, "Minggu ke-5");
+  assert.ok(dec30Id.dayDate.includes("Rabu") && dec30Id.dayDate.includes("30"));
+
+  const jan5En = formatDayHeader("2027-01-05", "en");
+  assert.equal(jan5En.weekBadge, "Week 2");
+  assert.ok(jan5En.dayDate.includes("Tue") && jan5En.dayDate.includes("5"));
+});
+
+test("generateDaySlots applies dynamic config and blockedDates (all_day & slots)", () => {
+  const nowMs = Date.parse("2027-01-03T00:00:00.000Z");
+  const customCfg = {
+    ...DEFAULT_CONFIG,
+    durationMin: 45,
+    weekly: {
+      ...DEFAULT_CONFIG.weekly,
+      "2": { enabled: false, slots: [] }, // Disable Tuesday
+    },
+  };
+  const blockedDates = [
+    { date_wib: "2027-01-04", block_type: "slots", slots_json: JSON.stringify(["10:00", "15:00"]) },
+    { date_wib: "2027-01-06", block_type: "all_day", slots_json: "[]" },
+  ];
+  const days = generateDaySlots({ nowMs, config: customCfg, blockedDates, daysCount: 6 });
+
+  const mon = days.find((d) => d.date === "2027-01-04");
+  assert.ok(mon);
+  assert.deepEqual(mon.slots.map((s) => s.wibTime), ["13:00", "19:30"]);
+  assert.equal(days.find((d) => d.date === "2027-01-05"), undefined); // Tuesday disabled
+  assert.equal(days.find((d) => d.date === "2027-01-06"), undefined); // Wednesday holiday
+});
+
+test("renderAdminHtml contains all four host management sections", () => {
+  const html = renderAdminHtml();
+  assert.ok(html.includes("Jadwal Mingguan"));
+  assert.ok(html.includes("Tanggal Libur"));
+  assert.ok(html.includes("Google Calendar Sync"));
+  assert.ok(html.includes("Booking Masuk"));
 });

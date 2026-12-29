@@ -105,15 +105,72 @@ dialog.bk-dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 10px;
   font-weight: 750;
   font-size: 14px;
 }
+.bk-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bk-nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.bk-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.bk-nav-btn:not(:disabled):hover {
+  background: var(--gold);
+  color: #201d1b;
+}
 .bk-cal-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 5px;
+  grid-template-columns: 26px repeat(7, minmax(0, 1fr));
+  gap: 4px;
   text-align: center;
+  align-items: center;
+}
+.bk-wk {
+  font: 700 10px/1 "Courier New", monospace;
+  color: var(--secondary);
+  opacity: 0.72;
+  letter-spacing: 0.02em;
+}
+.bk-slots-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.bk-slots-head .bk-slots-title {
+  margin: 0;
+}
+.bk-wk-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.3px solid var(--ink);
+  background: color-mix(in srgb, var(--gold) 45%, transparent);
+  color: var(--ink);
+  font: 700 11px/1.2 "Courier New", monospace;
+  white-space: nowrap;
 }
 .bk-dow {
   font: 700 11px/1.6 "Courier New", monospace;
