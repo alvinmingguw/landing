@@ -159,10 +159,15 @@ test("generateDaySlots applies dynamic config and blockedDates (all_day & slots)
   assert.equal(days.find((d) => d.date === "2027-01-06"), undefined); // Wednesday holiday
 });
 
-test("renderAdminHtml contains all four host management sections", () => {
+test("renderAdminHtml contains all four host management sections, tabs, logout, and safe DOM", () => {
   const html = renderAdminHtml();
   assert.ok(html.includes("Jadwal Mingguan"));
   assert.ok(html.includes("Tanggal Libur"));
   assert.ok(html.includes("Google Calendar Sync"));
   assert.ok(html.includes("Booking Masuk"));
+  assert.ok(html.includes('role="tablist"'));
+  assert.ok(html.includes('href="/cdn-cgi/access/logout"'));
+  assert.ok(html.includes('class="kpis"'));
+  assert.ok(html.includes('id="cal-grid"'));
+  assert.ok(!html.includes("innerHTML"), "renderAdminHtml must not use innerHTML");
 });

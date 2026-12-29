@@ -1,4 +1,5 @@
 const API_BASE = "https://booking.alvinmingguw.biz.id";
+const ADMIN_URL = `${API_BASE}/admin`;
 const HOST_EMAIL = "alvin.mingguw@gmail.com";
 const HOST_WA = "6285777371049";
 
@@ -12,6 +13,7 @@ const DEFAULT_TOPICS = {
 const COPY = {
   id: {
     eyebrow: "Konsultasi · 60 menit · Online",
+    hostLogin: "Host",
     title: "Book sesi bareng Alvin.",
     sub: "Mulai Rp 500.000/sesi · pilih jadwal yang cocok, langsung dapet invite Google Calendar.",
     step1: "1. Jadwal",
@@ -57,6 +59,7 @@ const COPY = {
   },
   en: {
     eyebrow: "Consultation · 60 min · Online",
+    hostLogin: "Host",
     title: "Book a session with Alvin.",
     sub: "From Rp 500,000/session · pick a slot and get an instant Google Calendar invite.",
     step1: "1. Schedule",
@@ -186,6 +189,8 @@ function initBooking() {
     step: 1,
     topic: "it-cloud",
     topics: DEFAULT_TOPICS,
+    durationMin: 60,
+    rateLabel: null,
     days: [],
     selectedDate: null,
     selectedSlot: null,
@@ -222,6 +227,8 @@ function initBooking() {
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       state.topics = data.topics || DEFAULT_TOPICS;
+      state.durationMin = Number(data.durationMin) || 60;
+      state.rateLabel = data.rateLabel || null;
       state.days = Array.isArray(data.days) ? data.days : [];
       if (!state.selectedDate || !state.days.some((d) => d.date === state.selectedDate)) {
         const firstOpen = state.days.find((d) => d.slots.some((s) => s.available)) || state.days[0];
@@ -255,10 +262,47 @@ function initBooking() {
       onclick: () => dlg.close(),
     });
 
+    const eyebrowText = lang === "en"
+      ? `Consultation · ${state.durationMin} min · Online`
+      : `Konsultasi · ${state.durationMin} menit · Online`;
+    const rateText = state.rateLabel?.[lang] || (lang === "en" ? "From Rp 500,000/session" : "Mulai Rp 500.000/sesi");
+    const subText = lang === "en"
+      ? `${rateText} · pick a slot and get an instant Google Calendar invite.`
+      : `${rateText} · pilih jadwal yang cocok, langsung dapet invite Google Calendar.`;
+
+    const lockSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    lockSvg.setAttribute("viewBox", "0 0 24 24");
+    lockSvg.setAttribute("fill", "none");
+    lockSvg.setAttribute("stroke", "currentColor");
+    lockSvg.setAttribute("stroke-width", "2.2");
+    lockSvg.setAttribute("stroke-linecap", "round");
+    lockSvg.setAttribute("stroke-linejoin", "round");
+    lockSvg.setAttribute("aria-hidden", "true");
+    const lockRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    lockRect.setAttribute("x", "4");
+    lockRect.setAttribute("y", "11");
+    lockRect.setAttribute("width", "16");
+    lockRect.setAttribute("height", "10");
+    lockRect.setAttribute("rx", "2");
+    const lockPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    lockPath.setAttribute("d", "M8 11V7a4 4 0 0 1 8 0v4");
+    lockSvg.append(lockRect, lockPath);
+
+    const hostLink = el("a", {
+      class: "bk-host-link",
+      href: ADMIN_URL,
+      target: "_blank",
+      rel: "noopener",
+      "aria-label": "Host Admin Login",
+    }, [lockSvg, el("span", { text: t.hostLogin })]);
+
     const head = el("div", { class: "bk-head" }, [
-      el("div", { class: "bk-eyebrow", text: t.eyebrow }),
+      el("div", { class: "bk-eyebrow-row" }, [
+        el("div", { class: "bk-eyebrow", text: eyebrowText }),
+        hostLink,
+      ]),
       el("h3", { id: "bk-title", text: t.title }),
-      el("p", { class: "bk-sub", text: t.sub }),
+      el("p", { class: "bk-sub", text: subText }),
     ]);
 
     const steps = el("div", { class: "bk-steps", role: "list" }, [
@@ -416,7 +460,7 @@ function initBooking() {
               }, [
                 el("span", { text: `${slot.wibTime} WIB` }),
                 el("small", {
-                  text: !slot.available ? t.booked : localStr ? `${localStr} local` : "60m",
+                  text: !slot.available ? t.booked : localStr ? `${localStr} local` : `${state.durationMin}m`,
                 }),
               ]),
             );

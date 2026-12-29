@@ -493,253 +493,722 @@ export function renderAdminHtml() {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Studio Mingguw · Booking Admin</title>
+<meta name="theme-color" content="#fff9ed" />
+<title>Studio Mingguw · Host Admin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Ccircle fill='%23ff502d' cx='25' cy='25' r='24'/%3E%3Cpath d='M17 16v6m16-6v6M13 28Q25 43 37 28' stroke='black' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+<script>
+  try {
+    var t = localStorage.getItem("sm-theme");
+    if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.classList.add("dark");
+    }
+  } catch (e) {}
+</script>
 <style>
-  :root{--paper:#fff9ed;--ink:#201d1b;--accent:#f54a29;--sub:#514d45;--rule:#cec7ba;--gold:#ffce54;--surface:#ffffff;}
-  .dark{--paper:#211f1e;--ink:#fff7e7;--accent:#ff6946;--sub:#d9d0bd;--rule:#524c44;--surface:#2a2725;}
+  :root{
+    --paper:#fff9ed;
+    --ink:#201d1b;
+    --accent:#f54a29;
+    --sub:#514d45;
+    --rule:#cec7ba;
+    --gold:#ffce54;
+    --surface:#ffffff;
+    --ok:#1e7f4f;
+    --ok-bg:#e5f7ed;
+    --danger:#c43b24;
+    --danger-bg:#fdeae6;
+    --shadow:4px 5px 0 var(--ink);
+  }
+  .dark{
+    --paper:#1d1b19;
+    --ink:#fff7e7;
+    --accent:#ff6946;
+    --sub:#c8bfad;
+    --rule:#4e4841;
+    --surface:#272421;
+    --ok:#6de0a1;
+    --ok-bg:#1c3326;
+    --danger:#ff856f;
+    --danger-bg:#3b201b;
+    --shadow:4px 5px 0 #0d0c0b;
+  }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
-  .wrap{width:min(94%,1040px);margin:0 auto;padding:24px 0 64px;}
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:2px solid var(--ink);margin-bottom:24px;}
-  h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em;margin:0;}
-  h2{font-size:20px;letter-spacing:-.03em;margin:0 0 12px;}
-  .tag{font:700 11px/1.2 "Courier New",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);}
-  .panel{background:var(--surface);border:2px solid var(--ink);border-radius:20px;box-shadow:4px 5px 0 var(--ink);padding:20px;margin-bottom:22px;}
-  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 15px;border-radius:999px;border:1.8px solid var(--ink);background:var(--surface);color:var(--ink);font:700 13.5px/1 inherit;cursor:pointer;}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font:500 15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    min-height:100vh;
+  }
+  a{color:inherit;text-decoration:none}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .wrap{width:min(94%,1120px);margin:0 auto;padding:24px 0 88px;}
+
+  /* Header */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    padding-bottom:18px;
+    border-bottom:2px solid var(--ink);
+    margin-bottom:22px;
+  }
+  .brand-row{display:flex;align-items:center;gap:12px;}
+  .brand-mark{width:38px;height:38px;flex:none;color:var(--accent);}
+  .tag{
+    font:700 11px/1.2 "Courier New",monospace;
+    text-transform:uppercase;
+    letter-spacing:.07em;
+    color:var(--accent);
+  }
+  h1{font-size:clamp(22px,3.2vw,30px);letter-spacing:-.04em;line-height:1.08;margin:2px 0 0;font-weight:850;}
+  h2{font-size:20px;letter-spacing:-.03em;margin:0;font-weight:800;}
+  h3{font-size:16px;letter-spacing:-.02em;margin:0 0 6px;font-weight:750;}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .host-pill{
+    display:inline-flex;align-items:center;gap:7px;
+    min-height:36px;padding:0 12px;border-radius:999px;
+    border:1.5px solid var(--rule);
+    background:var(--surface);
+    font-size:12.5px;font-weight:700;
+  }
+  .dot-ok{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;flex:none;}
+  .dot-gold{width:8px;height:8px;border-radius:50%;background:#d49a00;display:inline-block;flex:none;}
+  .dot-muted{width:8px;height:8px;border-radius:50%;background:var(--rule);display:inline-block;flex:none;}
+
+  /* Buttons */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:38px;padding:0 14px;border-radius:999px;
+    border:1.8px solid var(--ink);
+    background:var(--surface);color:var(--ink);
+    font:700 13px/1 inherit;cursor:pointer;
+    transition:transform .14s ease,background .14s ease,color .14s ease;
+    white-space:nowrap;
+  }
+  .btn:hover:not(:disabled){background:var(--gold);color:#201d1b;transform:translateY(-1px);}
+  .btn:focus-visible{outline:3px dashed var(--accent);outline-offset:2px;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
   .btn.primary{background:var(--ink);color:var(--paper);}
-  .btn:hover{background:var(--gold);color:#201d1b;}
-  .btn.danger{border-color:#c43b24;color:#c43b24;}
-  input,select,textarea{min-height:40px;padding:6px 11px;border:1.6px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;}
-  .day-row{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule);}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
-  .chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1.4px solid var(--ink);font-size:13px;font-weight:700;background:var(--paper);}
-  .chip button{border:0;background:none;color:var(--accent);font-weight:900;cursor:pointer;padding:0 2px;}
-  .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0;}
-  .field{display:grid;gap:4px;font-size:13px;font-weight:700;}
-  .list-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--rule);}
+  .btn.primary:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn.danger{border-color:var(--danger);color:var(--danger);background:transparent;}
+  .btn.danger:hover:not(:disabled){background:var(--danger);color:#fff;}
+  .btn.sm{min-height:32px;padding:0 11px;font-size:12px;}
+
+  /* KPI Strip */
+  .kpis{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .kpi{
+    background:var(--surface);
+    border:2px solid var(--ink);
+    border-radius:18px;
+    box-shadow:3px 4px 0 var(--ink);
+    padding:15px 16px;
+    display:grid;
+    gap:4px;
+  }
+  .kpi-label{
+    font:700 10.5px/1.2 "Courier New",monospace;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--sub);
+  }
+  .kpi-val{font-size:clamp(22px,2.8vw,28px);font-weight:850;letter-spacing:-.04em;line-height:1.1;}
+  .kpi-sub{font-size:12.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  /* Tabs */
+  .tabs{
+    display:flex;gap:8px;flex-wrap:wrap;
+    margin-bottom:18px;
+    padding-bottom:12px;
+    border-bottom:1.5px dashed var(--rule);
+  }
+  .tab{
+    display:inline-flex;align-items:center;gap:7px;
+    min-height:40px;padding:0 15px;border-radius:999px;
+    border:1.8px solid var(--ink);
+    background:transparent;color:var(--ink);
+    font:750 13.5px/1 inherit;cursor:pointer;
+    transition:background .15s ease,color .15s ease;
+  }
+  .tab:hover{background:color-mix(in srgb,var(--gold) 35%,transparent);}
+  .tab[aria-selected="true"]{background:var(--ink);color:var(--paper);}
+  .tab-badge{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:20px;height:20px;padding:0 6px;border-radius:999px;
+    background:var(--gold);color:#201d1b;
+    font:800 11px/1 "Courier New",monospace;
+  }
+  .tab[aria-selected="true"] .tab-badge{background:var(--gold);color:#201d1b;}
+
+  /* Panels */
+  .panel{
+    background:var(--surface);
+    border:2px solid var(--ink);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    padding:clamp(18px,2.8vw,26px);
+    margin-bottom:20px;
+  }
+  .panel[hidden]{display:none!important;}
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;
+    margin-bottom:16px;
+  }
   .muted{color:var(--sub);font-size:13.5px;}
-  .status{margin-left:8px;font-weight:700;font-size:13px;color:var(--accent);}
-  @media(max-width:680px){.day-row{grid-template-columns:1fr;}}
+  input,select,textarea{
+    min-height:40px;padding:6px 12px;
+    border:1.6px solid var(--ink);border-radius:10px;
+    background:var(--paper);color:var(--ink);
+  }
+  input:focus-visible,select:focus-visible,textarea:focus-visible{
+    outline:3px dashed var(--accent);outline-offset:2px;
+  }
+
+  /* Filter Bar & Booking Cards */
+  .filter-bar{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;flex-wrap:wrap;margin-bottom:16px;
+  }
+  .segmented{display:inline-flex;gap:4px;padding:4px;border:1.6px solid var(--ink);border-radius:999px;background:var(--paper);}
+  .seg-btn{
+    min-height:30px;padding:0 12px;border-radius:999px;border:0;
+    background:transparent;color:var(--ink);font:700 12.5px/1 inherit;cursor:pointer;
+  }
+  .seg-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);}
+  .search-inp{min-width:210px;flex:0 1 260px;}
+  .cards{display:grid;gap:12px;}
+  .b-card{
+    border:1.8px solid var(--ink);
+    border-radius:16px;
+    padding:15px 16px;
+    background:var(--paper);
+    display:grid;
+    gap:10px;
+  }
+  .b-card.is-cancelled{opacity:.68;border-style:dashed;}
+  .b-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .code-badge{
+    font:800 12px/1 "Courier New",monospace;letter-spacing:.05em;
+    padding:4px 8px;border-radius:8px;border:1.4px solid var(--ink);background:var(--surface);
+  }
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:3px 9px;border-radius:999px;
+    font:750 11px/1.2 "Courier New",monospace;text-transform:uppercase;letter-spacing:.04em;
+    border:1.2px solid transparent;
+  }
+  .pill.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok);}
+  .pill.danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger);}
+  .pill.gold{background:color-mix(in srgb,var(--gold) 50%,transparent);color:#201d1b;border-color:var(--ink);}
+  .dark .pill.gold{color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent);border-color:var(--gold);}
+  .pill.neutral{background:var(--surface);color:var(--sub);border-color:var(--rule);}
+  .b-time{font-size:15.5px;font-weight:800;letter-spacing:-.02em;}
+  .b-guest{font-size:14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;}
+  .b-guest a{text-decoration:underline;text-underline-offset:3px;}
+  .b-notes{
+    padding:9px 12px;border-radius:10px;
+    border-left:3px solid var(--accent);
+    background:var(--surface);
+    font-size:13.5px;color:var(--ink);
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .empty-state{
+    border:1.8px dashed var(--rule);border-radius:16px;
+    padding:30px 18px;text-align:center;
+    display:grid;gap:10px;justify-items:center;
+  }
+
+  /* Weekly Schedule */
+  .day-row{
+    display:grid;
+    grid-template-columns:150px 1fr auto;
+    gap:12px;align-items:start;
+    padding:14px 0;
+    border-bottom:1px solid var(--rule);
+    transition:opacity .15s ease;
+  }
+  .day-row.is-off{opacity:.58;}
+  .switch-label{display:flex;align-items:center;gap:10px;font-weight:800;cursor:pointer;padding-top:4px;}
+  .switch{
+    appearance:none;-webkit-appearance:none;
+    width:42px;height:24px;min-height:24px;padding:0;
+    border-radius:999px;border:1.8px solid var(--ink);
+    background:var(--paper);position:relative;cursor:pointer;flex:none;
+    transition:background .16s ease;
+  }
+  .switch::after{
+    content:"";position:absolute;top:2px;left:2px;
+    width:16px;height:16px;border-radius:50%;
+    background:var(--ink);transition:transform .16s ease;
+  }
+  .switch:checked{background:var(--ok);border-color:var(--ink);}
+  .switch:checked::after{transform:translateX(18px);background:#fff;}
+  .slot-col{display:grid;gap:8px;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:5px 10px;border-radius:999px;
+    border:1.5px solid var(--ink);
+    font:750 12.5px/1 "Courier New",monospace;
+    background:var(--paper);
+  }
+  .chip button{
+    border:0;background:none;color:var(--danger);font-weight:900;
+    cursor:pointer;padding:0 2px;font-size:14px;line-height:1;
+  }
+  .quick-hours{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+  .q-btn{
+    padding:3px 8px;border-radius:999px;
+    border:1.2px dashed var(--rule);
+    background:transparent;color:var(--sub);
+    font:700 11px/1.2 "Courier New",monospace;cursor:pointer;
+  }
+  .q-btn:hover{border-color:var(--ink);color:var(--ink);background:color-mix(in srgb,var(--gold) 35%,transparent);}
+  .settings-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(175px,1fr));
+    gap:12px;margin:18px 0 12px;
+  }
+  .field{display:grid;gap:5px;font-size:12.5px;font-weight:750;}
+  .save-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    margin-top:16px;padding:12px 16px;
+    border:2px solid var(--ink);border-radius:16px;
+    background:var(--paper);box-shadow:3px 4px 0 var(--ink);
+  }
+  .save-bar.is-dirty{background:var(--gold);color:#201d1b;}
+
+  /* Holiday Calendar */
+  .blk-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start;margin-bottom:20px;}
+  .cal-box{border:1.6px solid var(--ink);border-radius:16px;padding:14px;background:var(--paper);}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-weight:800;font-size:14px;}
+  .cal-nav{display:flex;align-items:center;gap:6px;}
+  .cal-nav-btn{
+    width:30px;height:30px;border-radius:999px;border:1.5px solid var(--ink);
+    background:var(--surface);font-size:16px;font-weight:800;cursor:pointer;
+    display:grid;place-items:center;
+  }
+  .cal-nav-btn:hover{background:var(--gold);color:#201d1b;}
+  .cal-grid{display:grid;grid-template-columns:28px repeat(7,minmax(0,1fr));gap:4px;text-align:center;align-items:center;}
+  .cal-dow{font:700 10.5px/1.6 "Courier New",monospace;color:var(--sub);text-transform:uppercase;}
+  .cal-wk{font:700 10px/1 "Courier New",monospace;color:var(--sub);opacity:.75;}
+  .cal-day{
+    min-height:38px;border-radius:10px;border:1.3px solid transparent;
+    background:transparent;font-size:13px;font-weight:700;cursor:pointer;
+    position:relative;display:grid;place-items:center;
+  }
+  .cal-day:hover{border-color:var(--ink);background:color-mix(in srgb,var(--gold) 35%,transparent);}
+  .cal-day.is-blocked{background:var(--danger-bg);color:var(--danger);border-color:var(--danger);}
+  .cal-day.is-partial::after{
+    content:"";position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:#d49a00;
+  }
+  .cal-day.is-selected{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .cal-day.is-inrange{background:color-mix(in srgb,var(--gold) 42%,transparent);color:var(--ink);}
+  .slot-pickers{display:flex;flex-wrap:wrap;gap:6px;}
+  .slot-pick{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 11px;border-radius:999px;border:1.5px solid var(--ink);
+    background:var(--paper);font:700 12.5px/1 "Courier New",monospace;cursor:pointer;
+  }
+  .slot-pick[aria-pressed="true"]{background:var(--danger);color:#fff;border-color:var(--danger);}
+  .blk-form{display:grid;gap:12px;border:1.6px solid var(--ink);border-radius:16px;padding:15px;background:var(--paper);}
+  .blk-item{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:12px 14px;border:1.5px solid var(--ink);border-radius:14px;background:var(--paper);
+  }
+
+  /* Google Calendar 2-Card Layout */
+  .sync-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .sync-card{border:1.6px solid var(--ink);border-radius:16px;padding:18px;background:var(--paper);display:grid;gap:12px;align-content:start;}
+  .steps-list{margin:0;padding-left:18px;font-size:13px;color:var(--sub);display:grid;gap:4px;}
+
+  /* Toast */
+  .toast{
+    position:fixed;right:20px;bottom:20px;z-index:100;
+    min-width:220px;max-width:90vw;
+    padding:12px 16px;border-radius:14px;
+    border:2px solid var(--ink);box-shadow:3px 4px 0 var(--ink);
+    background:var(--ink);color:var(--paper);
+    font-size:13.5px;font-weight:700;
+    opacity:0;transform:translateY(10px);pointer-events:none;
+    transition:opacity .18s ease,transform .18s ease;
+  }
+  .toast.is-open{opacity:1;transform:translateY(0);}
+  .toast.is-error{background:var(--danger);color:#fff;}
+
+  @media(max-width:860px){
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .blk-grid,.sync-grid{grid-template-columns:1fr;}
+  }
+  @media(max-width:680px){
+    .day-row{grid-template-columns:1fr;gap:8px;}
+    .search-inp{width:100%;flex:1 1 100%;}
+  }
+  @media(max-width:420px){
+    .kpis{grid-template-columns:1fr;}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .btn,.tab,.switch,.switch::after,.toast{transition:none!important;}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div>
-      <div class="tag">Studio Mingguw · Host Admin</div>
-      <h1>Booking &amp; Availability</h1>
+  <header class="topbar">
+    <div class="brand-row">
+      <svg class="brand-mark" viewBox="-2 -2 55 55" aria-hidden="true">
+        <path fill="currentColor" d="M25 9C29-6 42 0 37 12C50 3 55 20 42 22C58 24 51 40 39 34C46 47 31 52 27 40C26 56 9 50 15 37C2 47-5 30 9 28C-7 26-1 10 12 16C3 3 20-3 25 9Z"/>
+        <path d="M20 18v5m10-5v5M16 28Q25 39 34 28" fill="none" stroke="#201d1b" stroke-width="3.4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="tag">Studio Mingguw · Host Admin</div>
+        <h1>Booking &amp; Availability</h1>
+      </div>
     </div>
     <div class="row">
-      <button class="btn" id="theme-btn" type="button">Theme</button>
-      <a class="btn" href="https://alvinmingguw.biz.id/#konsultasi">Open Site ↗</a>
+      <span class="host-pill"><span class="dot-ok"></span><span id="host-email">alvin.mingguw@gmail.com</span></span>
+      <button class="btn" id="theme-btn" type="button" aria-label="Toggle theme">Theme</button>
+      <a class="btn" href="https://alvinmingguw.biz.id/#konsultasi" target="_blank" rel="noopener">Lihat Booking ↗</a>
+      <a class="btn" href="/cdn-cgi/access/logout">Sign out</a>
     </div>
   </header>
 
-  <section class="panel" id="sec-weekly">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-      <h2>1. Jadwal Mingguan (WIB)</h2>
-      <button class="btn" id="copy-mon" type="button">Copy Senin → Sen–Jum</button>
+  <section class="kpis" aria-label="Ringkasan">
+    <div class="kpi">
+      <span class="kpi-label">Booking Aktif</span>
+      <span class="kpi-val" id="kpi-active">0</span>
+      <span class="kpi-sub" id="kpi-next">Belum ada sesi aktif</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Jadwal Mingguan</span>
+      <span class="kpi-val" id="kpi-days">0 hari</span>
+      <span class="kpi-sub" id="kpi-slots">0 slot/minggu</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Libur &amp; Blokir</span>
+      <span class="kpi-val" id="kpi-blocks">0</span>
+      <span class="kpi-sub" id="kpi-blocks-sub">Tanggal mendatang</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Google Calendar</span>
+      <span class="kpi-val" id="kpi-gcal">Belum</span>
+      <span class="kpi-sub" id="kpi-gcal-sub">Inbound iCal sync</span>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Admin sections">
+    <button class="tab" role="tab" id="tab-bookings" aria-selected="true" aria-controls="panel-bookings" data-tab="bookings" type="button">
+      <span>Booking Masuk</span>
+      <span class="tab-badge" id="badge-bookings">0</span>
+    </button>
+    <button class="tab" role="tab" id="tab-schedule" aria-selected="false" aria-controls="panel-schedule" data-tab="schedule" type="button">
+      <span>Jadwal Mingguan</span>
+      <span class="dot-gold" id="dot-dirty" hidden></span>
+    </button>
+    <button class="tab" role="tab" id="tab-holidays" aria-selected="false" aria-controls="panel-holidays" data-tab="holidays" type="button">
+      <span>Tanggal Libur</span>
+      <span class="tab-badge" id="badge-blocks">0</span>
+    </button>
+    <button class="tab" role="tab" id="tab-calendar" aria-selected="false" aria-controls="panel-calendar" data-tab="calendar" type="button">
+      <span>Google Calendar Sync</span>
+      <span class="dot-muted" id="dot-gcal"></span>
+    </button>
+  </nav>
+
+  <!-- Panel 1: Booking Masuk -->
+  <section class="panel" role="tabpanel" id="panel-bookings" aria-labelledby="tab-bookings">
+    <div class="panel-head">
+      <div>
+        <h2>Booking Masuk</h2>
+        <span class="muted">Pantau, hubungi guest, atau cancel sesi secara instan.</span>
+      </div>
+      <button class="btn sm" id="refresh-btn" type="button">Refresh</button>
+    </div>
+    <div class="filter-bar">
+      <div class="segmented" role="group" aria-label="Filter booking">
+        <button type="button" class="seg-btn" data-bfilter="upcoming" aria-pressed="true">Upcoming</button>
+        <button type="button" class="seg-btn" data-bfilter="past" aria-pressed="false">Past</button>
+        <button type="button" class="seg-btn" data-bfilter="cancelled" aria-pressed="false">Cancelled</button>
+        <button type="button" class="seg-btn" data-bfilter="all" aria-pressed="false">Semua</button>
+      </div>
+      <input id="booking-search" class="search-inp" type="search" placeholder="Cari nama, email, atau SM-..." aria-label="Cari booking" />
+    </div>
+    <div id="bookings-list" class="cards"></div>
+  </section>
+
+  <!-- Panel 2: Jadwal Mingguan -->
+  <section class="panel" role="tabpanel" id="panel-schedule" aria-labelledby="tab-schedule" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>Jadwal Mingguan (WIB)</h2>
+        <span class="muted">Atur hari aktif, slot jam, durasi, dan tarif yang langsung tampil di modal publik.</span>
+      </div>
+      <div class="row">
+        <button class="btn sm" id="preset-mf" type="button">Sen–Jum Standar</button>
+        <button class="btn sm" id="preset-ms" type="button">Sen–Sab Default</button>
+        <button class="btn sm" id="copy-mon" type="button">Copy Senin → Sen–Jum</button>
+      </div>
     </div>
     <div id="weekly-list"></div>
     <div class="settings-grid">
-      <label class="field">Durasi (menit)<select id="cfg-duration"><option value="30">30</option><option value="45">45</option><option value="60">60</option><option value="90">90</option></select></label>
-      <label class="field">Lead time (jam)<select id="cfg-lead"><option value="2">2 jam</option><option value="4">4 jam</option><option value="12">12 jam</option><option value="24">24 jam</option></select></label>
-      <label class="field">Lookahead (hari)<select id="cfg-lookahead"><option value="14">14 hari</option><option value="21">21 hari</option><option value="28">28 hari</option><option value="45">45 hari</option></select></label>
+      <label class="field">Durasi sesi (menit)<select id="cfg-duration"><option value="30">30</option><option value="45">45</option><option value="60">60</option><option value="90">90</option></select></label>
+      <label class="field">Min lead time (jam)<select id="cfg-lead"><option value="0">0 jam</option><option value="2">2 jam</option><option value="4">4 jam</option><option value="12">12 jam</option><option value="24">24 jam</option><option value="48">48 jam</option></select></label>
+      <label class="field">Rentang lookahead (hari)<select id="cfg-lookahead"><option value="7">7 hari</option><option value="14">14 hari</option><option value="21">21 hari</option><option value="28">28 hari</option><option value="45">45 hari</option><option value="60">60 hari</option></select></label>
       <label class="field">Rate ID<input id="cfg-rate-id" type="text" maxlength="60" /></label>
       <label class="field">Rate EN<input id="cfg-rate-en" type="text" maxlength="60" /></label>
     </div>
-    <div class="row">
-      <button class="btn primary" id="save-cfg" type="button">Save Jadwal</button>
-      <span class="status" id="cfg-status"></span>
-    </div>
-  </section>
-
-  <section class="panel" id="sec-blocks">
-    <h2>2. Tanggal Libur &amp; Blokir Jam</h2>
-    <div class="row" style="margin-bottom:12px;">
-      <input id="blk-from" type="date" aria-label="Dari tanggal" />
-      <input id="blk-to" type="date" aria-label="Sampai tanggal" />
-      <select id="blk-type"><option value="all_day">Libur seharian</option><option value="slots">Blokir jam tertentu</option></select>
-      <input id="blk-slots" type="text" placeholder="10:00, 15:00" style="display:none;width:150px;" />
-      <input id="blk-reason" type="text" placeholder="Catatan (private)" maxlength="80" />
-      <button class="btn primary" id="add-blk" type="button">+ Block</button>
-      <span class="status" id="blk-status"></span>
-    </div>
-    <div id="blocks-list"></div>
-  </section>
-
-  <section class="panel" id="sec-gcal">
-    <h2>3. Google Calendar Sync</h2>
-    <p class="muted" style="margin-top:0;">Paste <em>Secret address in iCal format</em> dari Google Calendar kamu supaya event sibuk otomatis nutup slot booking.</p>
-    <div class="row" style="margin-bottom:10px;">
-      <input id="gcal-url" type="url" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" style="flex:1 1 320px;" />
-      <button class="btn primary" id="save-gcal" type="button">Test &amp; Save</button>
-      <button class="btn" id="clear-gcal" type="button">Disconnect</button>
-    </div>
-    <div class="muted" id="gcal-status"></div>
-    <hr style="border:0;border-top:1px solid var(--rule);margin:16px 0;" />
-    <div class="field">
-      <span>Host Feed URL (subscribe di Google Calendar → Other calendars → From URL)</span>
+    <div class="save-bar" id="save-bar">
+      <span id="save-bar-text" style="font-weight:750;font-size:13.5px;">Semua perubahan sudah tersimpan.</span>
       <div class="row">
-        <input id="host-feed" type="text" readonly style="flex:1 1 320px;" />
-        <button class="btn" id="copy-feed" type="button">Copy URL</button>
+        <button class="btn sm" id="reset-cfg" type="button" disabled>Reset</button>
+        <button class="btn primary" id="save-cfg" type="button">Save Jadwal</button>
       </div>
     </div>
   </section>
 
-  <section class="panel" id="sec-bookings">
-    <h2>4. Booking Masuk</h2>
-    <div id="bookings-list"></div>
+  <!-- Panel 3: Tanggal Libur & Blokir Jam -->
+  <section class="panel" role="tabpanel" id="panel-holidays" aria-labelledby="tab-holidays" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>Tanggal Libur &amp; Blokir Jam</h2>
+        <span class="muted">Pilih tanggal langsung di kalender untuk libur full-day atau blokir jam tertentu.</span>
+      </div>
+      <div class="row">
+        <button class="btn sm" id="blk-today" type="button">Hari ini</button>
+        <button class="btn sm" id="blk-tomorrow" type="button">Besok</button>
+        <button class="btn sm" id="blk-weekend" type="button">Weekend ini</button>
+      </div>
+    </div>
+    <div class="blk-grid">
+      <div class="cal-box">
+        <div class="cal-head">
+          <div class="cal-nav">
+            <button type="button" class="cal-nav-btn" id="cal-prev" aria-label="Bulan sebelumnya">‹</button>
+            <span id="cal-month-label"></span>
+            <button type="button" class="cal-nav-btn" id="cal-next" aria-label="Bulan berikutnya">›</button>
+          </div>
+          <span class="muted" style="font-size:11.5px;">Merah = Libur · Titik = Parsial</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <div class="blk-form">
+        <div class="row" style="justify-content:space-between;">
+          <strong style="font-size:14px;">Tambah Blokir</strong>
+          <span class="pill gold" id="blk-selected-summary">Pilih tanggal</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label class="field">Dari tanggal<input id="blk-from" type="date" /></label>
+          <label class="field">Sampai tanggal<input id="blk-to" type="date" /></label>
+        </div>
+        <div class="field">
+          <span>Mode blokir</span>
+          <div class="segmented" style="width:fit-content;">
+            <button type="button" class="seg-btn" id="mode-all" aria-pressed="true">Libur seharian</button>
+            <button type="button" class="seg-btn" id="mode-slots" aria-pressed="false">Blokir jam tertentu</button>
+          </div>
+        </div>
+        <div id="blk-slots-wrap" hidden class="field">
+          <span>Pilih jam yang diblokir</span>
+          <div class="slot-pickers" id="blk-slot-pickers"></div>
+          <div class="row">
+            <input id="blk-custom-time" type="time" style="min-height:34px;" />
+            <button type="button" class="btn sm" id="blk-add-custom-time">+ Jam lain</button>
+          </div>
+        </div>
+        <label class="field">Catatan (private)<input id="blk-reason" type="text" placeholder="Cuti, pelayanan, client shoot…" maxlength="80" /></label>
+        <button class="btn primary" id="add-blk" type="button">+ Tambah Blokir</button>
+      </div>
+    </div>
+    <h3>Daftar Libur &amp; Blokir Aktif</h3>
+    <div id="blocks-list" class="cards"></div>
+  </section>
+
+  <!-- Panel 4: Google Calendar Sync -->
+  <section class="panel" role="tabpanel" id="panel-calendar" aria-labelledby="tab-calendar" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>Google Calendar Sync</h2>
+        <span class="muted">Hubungkan kalender kamu dua arah supaya jadwal tidak pernah bentrok.</span>
+      </div>
+    </div>
+    <div class="sync-grid">
+      <div class="sync-card">
+        <div class="row" style="justify-content:space-between;">
+          <h3>1. Inbound: Auto-block slot sibuk</h3>
+          <span class="pill neutral" id="gcal-badge">Not connected</span>
+        </div>
+        <div class="muted" id="gcal-status">Belum terhubung.</div>
+        <label class="field">
+          Secret address in iCal format
+          <input id="gcal-url" type="url" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" />
+        </label>
+        <div class="row">
+          <button class="btn primary" id="save-gcal" type="button">Test &amp; Save</button>
+          <button class="btn" id="clear-gcal" type="button">Disconnect</button>
+        </div>
+        <ol class="steps-list">
+          <li>Buka Google Calendar → Settings → pilih kalender kamu.</li>
+          <li>Scroll ke <strong>Integrate calendar</strong>.</li>
+          <li>Salin <strong>Secret address in iCal format</strong> dan paste di atas.</li>
+        </ol>
+      </div>
+
+      <div class="sync-card">
+        <div class="row" style="justify-content:space-between;">
+          <h3>2. Outbound: Host Feed ke Calendar</h3>
+          <span class="pill ok" id="feed-badge">Ready</span>
+        </div>
+        <p class="muted" style="margin:0;">Subscribe URL ini agar setiap booking masuk otomatis muncul di Google Calendar kamu.</p>
+        <label class="field">
+          Host Feed URL (rahasia — jangan dibagikan)
+          <input id="host-feed" type="text" readonly />
+        </label>
+        <div class="row">
+          <button class="btn primary" id="copy-feed" type="button">Copy URL</button>
+        </div>
+        <ol class="steps-list">
+          <li>Buka Google Calendar → klik <strong>+</strong> di samping <strong>Other calendars</strong>.</li>
+          <li>Pilih <strong>From URL</strong>.</li>
+          <li>Paste Host Feed URL lalu klik <strong>Add calendar</strong>.</li>
+        </ol>
+      </div>
+    </div>
   </section>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
-let state = { config: null, blockedDates: [], bookings: [], hostFeedUrl: "" };
+const QUICK_HOURS = ["09:00", "10:00", "13:00", "15:00", "17:00", "19:30", "20:30"];
+const TABS = ["bookings", "schedule", "holidays", "calendar"];
+
+let state = { config: null, savedConfigJson: "", blockedDates: [], bookings: [], hostFeedUrl: "", adminEmail: "", topics: {} };
+let bookingFilter = "upcoming";
+let bookingSearch = "";
+let cancelConfirmCode = "";
+let activeTab = "bookings";
+let blkMode = "all_day";
+let blkSelectedSlots = new Set();
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let toastTimer = null;
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const child of Array.isArray(children) ? children : [children]) {
+    if (child !== undefined && child !== null && child !== false) node.append(child);
+  }
+  return node;
+}
+
+function showToast(msg, isError = false) {
+  const node = document.getElementById("toast");
+  node.textContent = msg;
+  node.className = "toast is-open" + (isError ? " is-error" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { node.className = "toast"; }, 3000);
+}
+
+function todayWibStr() {
+  return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function addDaysStr(dateStr, offset) {
+  const d = new Date(dateStr + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
 
 function fmtDateWeek(dateStr) {
   const [y, m, d] = dateStr.split("-").map(Number);
   const firstDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
   const wk = Math.floor((firstDow + d - 1) / 7) + 1;
-  const label = new Intl.DateTimeFormat("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(dateStr + "T00:00:00Z"));
-  return label + " · Minggu ke-" + wk;
+  const label = new Intl.DateTimeFormat("id-ID", {
+    weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  }).format(new Date(Date.UTC(y, m - 1, d)));
+  return label + " (Minggu ke-" + wk + ")";
 }
 
-document.getElementById("theme-btn").onclick = () => document.documentElement.classList.toggle("dark");
-document.getElementById("blk-type").onchange = (e) => {
-  document.getElementById("blk-slots").style.display = e.target.value === "slots" ? "inline-block" : "none";
-};
-
-function renderWeekly() {
-  const wrap = document.getElementById("weekly-list");
-  wrap.replaceChildren();
-  const cfg = state.config;
-  for (const d of DAY_ORDER) {
-    const k = String(d);
-    const dayCfg = cfg.weekly[k] || { enabled: false, slots: [] };
-    const row = document.createElement("div");
-    row.className = "day-row";
-    const toggle = document.createElement("label");
-    toggle.style.cssText = "display:flex;align-items:center;gap:8px;font-weight:750;";
-    const cb = document.createElement("input");
-    cb.type = "checkbox"; cb.checked = dayCfg.enabled;
-    cb.onchange = () => { dayCfg.enabled = cb.checked; };
-    toggle.append(cb, DAY_NAMES[d]);
-
-    const chips = document.createElement("div");
-    chips.className = "chips";
-    for (const s of dayCfg.slots) {
-      const ch = document.createElement("span");
-      ch.className = "chip";
-      ch.textContent = s;
-      const x = document.createElement("button");
-      x.type = "button"; x.textContent = "×";
-      x.onclick = () => { dayCfg.slots = dayCfg.slots.filter(v => v !== s); renderWeekly(); };
-      ch.append(x);
-      chips.append(ch);
-    }
-
-    const addWrap = document.createElement("div");
-    addWrap.className = "row";
-    const inp = document.createElement("input");
-    inp.type = "time"; inp.value = "14:00"; inp.style.minHeight = "34px";
-    const addBtn = document.createElement("button");
-    addBtn.type = "button"; addBtn.className = "btn"; addBtn.style.minHeight = "34px"; addBtn.textContent = "+ Jam";
-    addBtn.onclick = () => {
-      if (!inp.value) return;
-      dayCfg.slots = [...new Set([...dayCfg.slots, inp.value])].sort();
-      dayCfg.enabled = true;
-      renderWeekly();
-    };
-    addWrap.append(inp, addBtn);
-    row.append(toggle, chips, addWrap);
-    wrap.append(row);
-  }
-  document.getElementById("cfg-duration").value = String(cfg.durationMin);
-  document.getElementById("cfg-lead").value = String(cfg.minLeadHours);
-  document.getElementById("cfg-lookahead").value = String(cfg.lookaheadDays);
-  document.getElementById("cfg-rate-id").value = cfg.rateId;
-  document.getElementById("cfg-rate-en").value = cfg.rateEn;
+function fmtShortWib(isoUtc) {
+  const dKey = new Date(Date.parse(isoUtc) + 7 * 3600 * 1000).toISOString().slice(0, 10);
+  const tStr = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false,
+  }).format(new Date(isoUtc));
+  const [y, m, d] = dKey.split("-").map(Number);
+  const label = new Intl.DateTimeFormat("id-ID", {
+    weekday: "short", day: "numeric", month: "short", timeZone: "UTC",
+  }).format(new Date(Date.UTC(y, m - 1, d)));
+  return label + " · " + tStr + " WIB";
 }
 
-function renderBlocks() {
-  const wrap = document.getElementById("blocks-list");
-  wrap.replaceChildren();
-  if (!state.blockedDates.length) {
-    wrap.innerHTML = '<p class="muted">Belum ada tanggal libur / blokir jam.</p>';
-    return;
-  }
-  for (const b of state.blockedDates) {
-    const item = document.createElement("div");
-    item.className = "list-item";
-    const info = document.createElement("div");
-    const slots = b.block_type === "slots" ? " (" + (JSON.parse(b.slots_json || "[]").join(", ")) + ")" : " (Libur seharian)";
-    info.innerHTML = "<strong>" + fmtDateWeek(b.date_wib) + "</strong>" + slots + (b.reason ? ' <span class="muted">— ' + b.reason + "</span>" : "");
-    const del = document.createElement("button");
-    del.type = "button"; del.className = "btn danger"; del.textContent = "Hapus";
-    del.onclick = async () => {
-      await fetch("/admin/api/blocks/" + b.id, { method: "DELETE" });
-      await load();
-    };
-    item.append(info, del);
-    wrap.append(item);
-  }
+function toGcalUrl(b) {
+  const toUtc = (iso) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\\.\\d{3}Z$/, "Z");
+  const topicLabel = state.topics?.[b.topic]?.en || b.topic;
+  const p = new URLSearchParams({
+    action: "TEMPLATE",
+    text: "Studio Mingguw — " + topicLabel + " (" + b.code + ")",
+    dates: toUtc(b.slot_start_utc) + "/" + toUtc(b.slot_end_utc),
+    details: "Guest: " + b.name + " (" + b.email + ")\\nRef: " + b.code + (b.notes ? "\\nNotes: " + b.notes : ""),
+    add: b.email,
+  });
+  return "https://calendar.google.com/calendar/render?" + p.toString();
 }
 
-function renderBookings() {
-  const wrap = document.getElementById("bookings-list");
-  wrap.replaceChildren();
-  if (!state.bookings.length) {
-    wrap.innerHTML = '<p class="muted">Belum ada booking masuk.</p>';
-    return;
+function setTheme(dark) {
+  document.documentElement.classList.toggle("dark", dark);
+  try { localStorage.setItem("sm-theme", dark ? "dark" : "light"); } catch (e) {}
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#1d1b19" : "#fff9ed";
+}
+document.getElementById("theme-btn").addEventListener("click", () => {
+  setTheme(!document.documentElement.classList.contains("dark"));
+});
+
+function switchTab(name, updateHash = true) {
+  if (!TABS.includes(name)) name = "bookings";
+  activeTab = name;
+  for (const t of TABS) {
+    const btn = document.getElementById("tab-" + t);
+    const panel = document.getElementById("panel-" + t);
+    const selected = t === name;
+    btn.setAttribute("aria-selected", String(selected));
+    panel.hidden = !selected;
   }
-  for (const b of state.bookings) {
-    const item = document.createElement("div");
-    item.className = "list-item";
-    const info = document.createElement("div");
-    const dKey = new Date(Date.parse(b.slot_start_utc) + 7*3600*1000).toISOString().slice(0,10);
-    const tStr = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(b.slot_start_utc));
-    info.innerHTML = "<strong>" + b.code + " · " + b.name + "</strong> <span class='muted'>(" + b.email + ") · " + b.status + "</span><div class='muted'>" + b.topic + " · " + fmtDateWeek(dKey) + " · " + tStr + " WIB" + (b.notes ? " — " + b.notes : "") + "</div>";
-    const actions = document.createElement("div");
-    actions.className = "row";
-    if (b.status !== "cancelled") {
-      const cancel = document.createElement("button");
-      cancel.type = "button"; cancel.className = "btn danger"; cancel.textContent = "Cancel";
-      cancel.onclick = async () => {
-        await fetch("/admin/api/bookings/" + b.code + "/cancel", { method: "POST" });
-        await load();
-      };
-      actions.append(cancel);
-    }
-    item.append(info, actions);
-    wrap.append(item);
-  }
+  if (updateHash) history.replaceState(null, "", "#" + name);
+}
+for (const btn of document.querySelectorAll("[data-tab]")) {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+}
+window.addEventListener("hashchange", () => {
+  const h = location.hash.slice(1);
+  if (TABS.includes(h)) switchTab(h, false);
+});
+
+function isDirty() {
+  if (!state.config) return false;
+  return JSON.stringify(currentConfigPayload()) !== state.savedConfigJson;
 }
 
-async function load() {
-  const res = await fetch("/admin/api/state", { cache: "no-store" });
-  if (!res.ok) return;
-  state = await res.json();
-  renderWeekly();
-  renderBlocks();
-  renderBookings();
-  document.getElementById("gcal-status").textContent = state.config.gcalIcsConfigured
-    ? "Terhubung: " + state.config.gcalIcsMasked
-    : "Belum terhubung.";
-  document.getElementById("host-feed").value = state.hostFeedUrl || "";
-}
-
-document.getElementById("copy-mon").onclick = () => {
-  const mon = state.config.weekly["1"];
-  for (const d of ["2","3","4","5"]) state.config.weekly[d] = { enabled: mon.enabled, slots: [...mon.slots] };
-  renderWeekly();
-};
-
-document.getElementById("save-cfg").onclick = async () => {
-  const status = document.getElementById("cfg-status");
-  status.textContent = "Saving…";
-  const payload = {
+function currentConfigPayload() {
+  return {
     weekly: state.config.weekly,
     durationMin: Number(document.getElementById("cfg-duration").value),
     minLeadHours: Number(document.getElementById("cfg-lead").value),
@@ -747,55 +1216,608 @@ document.getElementById("save-cfg").onclick = async () => {
     rateId: document.getElementById("cfg-rate-id").value,
     rateEn: document.getElementById("cfg-rate-en").value,
   };
-  const res = await fetch("/admin/api/config", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-  status.textContent = res.ok ? "Saved!" : "Failed";
-  if (res.ok) await load();
-};
+}
 
-document.getElementById("add-blk").onclick = async () => {
-  const status = document.getElementById("blk-status");
+function syncDirtyUi() {
+  const dirty = isDirty();
+  const bar = document.getElementById("save-bar");
+  const txt = document.getElementById("save-bar-text");
+  const resetBtn = document.getElementById("reset-cfg");
+  const dot = document.getElementById("dot-dirty");
+  bar.classList.toggle("is-dirty", dirty);
+  txt.textContent = dirty ? "Ada perubahan belum disimpan." : "Semua perubahan sudah tersimpan.";
+  resetBtn.disabled = !dirty;
+  dot.hidden = !dirty;
+}
+
+function renderKpis() {
+  const nowMs = Date.now();
+  const upcoming = state.bookings
+    .filter((b) => b.status !== "cancelled" && Date.parse(b.slot_end_utc) >= nowMs)
+    .sort((a, b) => Date.parse(a.slot_start_utc) - Date.parse(b.slot_start_utc));
+  document.getElementById("kpi-active").textContent = String(upcoming.length);
+  document.getElementById("kpi-next").textContent = upcoming.length ? fmtShortWib(upcoming[0].slot_start_utc) : "Belum ada sesi aktif";
+  document.getElementById("badge-bookings").textContent = String(upcoming.length);
+
+  if (state.config) {
+    let activeDays = 0;
+    let totalSlots = 0;
+    for (const d of DAY_ORDER) {
+      const cfg = state.config.weekly[String(d)];
+      if (cfg && cfg.enabled && cfg.slots.length) {
+        activeDays++;
+        totalSlots += cfg.slots.length;
+      }
+    }
+    document.getElementById("kpi-days").textContent = activeDays + " hari";
+    document.getElementById("kpi-slots").textContent = totalSlots + " slot/minggu";
+  }
+
+  document.getElementById("kpi-blocks").textContent = String(state.blockedDates.length);
+  document.getElementById("badge-blocks").textContent = String(state.blockedDates.length);
+  document.getElementById("kpi-blocks-sub").textContent = state.blockedDates.length
+    ? fmtDateWeek(state.blockedDates[0].date_wib)
+    : "Tidak ada tanggal diblokir";
+
+  const synced = Boolean(state.config?.gcalIcsConfigured);
+  document.getElementById("kpi-gcal").textContent = synced ? "Synced" : "Belum";
+  document.getElementById("kpi-gcal-sub").textContent = synced ? (state.config.gcalIcsMasked || "Aktif") : "Inbound iCal sync";
+  document.getElementById("dot-gcal").className = synced ? "dot-ok" : "dot-muted";
+}
+
+function renderBookings() {
+  const wrap = document.getElementById("bookings-list");
+  wrap.replaceChildren();
+  const nowMs = Date.now();
+  const q = bookingSearch.trim().toLowerCase();
+
+  let list = state.bookings.filter((b) => {
+    const endMs = Date.parse(b.slot_end_utc);
+    if (bookingFilter === "upcoming") return b.status !== "cancelled" && endMs >= nowMs;
+    if (bookingFilter === "past") return b.status !== "cancelled" && endMs < nowMs;
+    if (bookingFilter === "cancelled") return b.status === "cancelled";
+    return true;
+  });
+
+  if (q) {
+    list = list.filter((b) =>
+      String(b.name || "").toLowerCase().includes(q) ||
+      String(b.email || "").toLowerCase().includes(q) ||
+      String(b.code || "").toLowerCase().includes(q)
+    );
+  }
+
+  if (bookingFilter === "upcoming") {
+    list.sort((a, b) => Date.parse(a.slot_start_utc) - Date.parse(b.slot_start_utc));
+  }
+
+  if (!list.length) {
+    wrap.append(el("div", { class: "empty-state" }, [
+      el("strong", { text: q ? "Tidak ada booking yang cocok dengan pencarian." : "Belum ada booking di kategori ini." }),
+      el("div", { class: "row" }, [
+        el("button", { type: "button", class: "btn sm", text: "Atur Jadwal Mingguan →", onclick: () => switchTab("schedule") }),
+        el("a", { class: "btn sm", href: "https://alvinmingguw.biz.id/#konsultasi", target: "_blank", rel: "noopener", text: "Buka Modal Booking ↗" }),
+      ]),
+    ]));
+    return;
+  }
+
+  for (const b of list) {
+    const dKey = new Date(Date.parse(b.slot_start_utc) + 7 * 3600 * 1000).toISOString().slice(0, 10);
+    const tStr = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false,
+    }).format(new Date(b.slot_start_utc));
+    const topicLabel = state.topics?.[b.topic]?.id || b.topic;
+    const isCancelled = b.status === "cancelled";
+
+    const actions = el("div", { class: "row" }, [
+      el("a", { class: "btn sm", href: "mailto:" + b.email + "?subject=" + encodeURIComponent("Studio Mingguw — " + b.code), text: "Email Guest" }),
+      !isCancelled ? el("a", { class: "btn sm", href: toGcalUrl(b), target: "_blank", rel: "noopener", text: "Google Calendar ↗" }) : null,
+    ]);
+
+    if (!isCancelled) {
+      if (cancelConfirmCode === b.code) {
+        actions.append(
+          el("button", {
+            type: "button",
+            class: "btn sm danger",
+            text: "Yakin cancel?",
+            onclick: async () => {
+              const res = await fetch("/admin/api/bookings/" + encodeURIComponent(b.code) + "/cancel", { method: "POST" });
+              cancelConfirmCode = "";
+              if (res.ok) { showToast("Booking " + b.code + " dibatalkan."); await load(); }
+              else showToast("Gagal membatalkan booking.", true);
+            },
+          }),
+          el("button", {
+            type: "button",
+            class: "btn sm",
+            text: "Batal",
+            onclick: () => { cancelConfirmCode = ""; renderBookings(); },
+          })
+        );
+      } else {
+        actions.append(
+          el("button", {
+            type: "button",
+            class: "btn sm danger",
+            text: "Cancel",
+            onclick: () => { cancelConfirmCode = b.code; renderBookings(); },
+          })
+        );
+      }
+    }
+
+    const card = el("article", { class: "b-card" + (isCancelled ? " is-cancelled" : "") }, [
+      el("div", { class: "b-top" }, [
+        el("div", { class: "row" }, [
+          el("span", { class: "code-badge", text: b.code }),
+          el("span", { class: "pill " + (isCancelled ? "danger" : "ok"), text: b.status }),
+          el("span", { class: "pill gold", text: topicLabel }),
+        ]),
+        el("span", { class: "b-time", text: fmtDateWeek(dKey) + " · " + tStr + " WIB" }),
+      ]),
+      el("div", { class: "b-guest" }, [
+        el("strong", { text: b.name }),
+        el("a", { href: "mailto:" + b.email, text: b.email }),
+        el("span", { class: "pill neutral", text: b.timezone || "Asia/Jakarta" }),
+      ]),
+      b.notes ? el("div", { class: "b-notes", text: b.notes }) : null,
+      actions,
+    ]);
+    wrap.append(card);
+  }
+}
+
+for (const btn of document.querySelectorAll("[data-bfilter]")) {
+  btn.addEventListener("click", () => {
+    bookingFilter = btn.dataset.bfilter;
+    for (const b of document.querySelectorAll("[data-bfilter]")) b.setAttribute("aria-pressed", String(b === btn));
+    cancelConfirmCode = "";
+    renderBookings();
+  });
+}
+document.getElementById("booking-search").addEventListener("input", (e) => {
+  bookingSearch = e.target.value;
+  renderBookings();
+});
+
+function renderWeekly() {
+  const wrap = document.getElementById("weekly-list");
+  wrap.replaceChildren();
+  const cfg = state.config;
+  if (!cfg) return;
+
+  for (const d of DAY_ORDER) {
+    const k = String(d);
+    const dayCfg = cfg.weekly[k] || { enabled: false, slots: [] };
+
+    const cb = el("input", {
+      type: "checkbox",
+      class: "switch",
+      role: "switch",
+      checked: dayCfg.enabled,
+      onchange: () => { dayCfg.enabled = cb.checked; renderWeekly(); syncDirtyUi(); },
+    });
+
+    const toggle = el("label", { class: "switch-label" }, [
+      cb,
+      el("div", {}, [
+        el("div", { text: DAY_NAMES[d] }),
+        el("div", { class: "muted", style: "font-size:11.5px;font-weight:600;", text: dayCfg.enabled ? dayCfg.slots.length + " slot" : "Tutup" }),
+      ]),
+    ]);
+
+    const chips = el("div", { class: "chips" });
+    for (const s of dayCfg.slots) {
+      chips.append(
+        el("span", { class: "chip" }, [
+          el("span", { text: s }),
+          el("button", {
+            type: "button",
+            "aria-label": "Hapus slot " + s,
+            text: "×",
+            onclick: () => {
+              dayCfg.slots = dayCfg.slots.filter((v) => v !== s);
+              renderWeekly();
+              syncDirtyUi();
+            },
+          }),
+        ])
+      );
+    }
+    if (!dayCfg.slots.length) chips.append(el("span", { class: "muted", text: "Belum ada slot jam" }));
+
+    const quick = el("div", { class: "quick-hours" });
+    for (const qh of QUICK_HOURS) {
+      if (dayCfg.slots.includes(qh)) continue;
+      quick.append(
+        el("button", {
+          type: "button",
+          class: "q-btn",
+          text: "+ " + qh,
+          onclick: () => {
+            dayCfg.slots = [...new Set([...dayCfg.slots, qh])].sort();
+            dayCfg.enabled = true;
+            renderWeekly();
+            syncDirtyUi();
+          },
+        })
+      );
+    }
+
+    const inp = el("input", { type: "time", value: "14:00", style: "min-height:34px;padding:4px 8px;" });
+    const addBtn = el("button", {
+      type: "button",
+      class: "btn sm",
+      text: "+ Jam",
+      onclick: () => {
+        if (!inp.value) return;
+        dayCfg.slots = [...new Set([...dayCfg.slots, inp.value])].sort();
+        dayCfg.enabled = true;
+        renderWeekly();
+        syncDirtyUi();
+      },
+    });
+
+    const row = el("div", { class: "day-row" + (dayCfg.enabled ? "" : " is-off") }, [
+      toggle,
+      el("div", { class: "slot-col" }, [chips, quick]),
+      el("div", { class: "row" }, [inp, addBtn]),
+    ]);
+    wrap.append(row);
+  }
+}
+
+function hydrateConfigInputs() {
+  const cfg = state.config;
+  document.getElementById("cfg-duration").value = String(cfg.durationMin);
+  document.getElementById("cfg-lead").value = String(cfg.minLeadHours);
+  document.getElementById("cfg-lookahead").value = String(cfg.lookaheadDays);
+  document.getElementById("cfg-rate-id").value = cfg.rateId;
+  document.getElementById("cfg-rate-en").value = cfg.rateEn;
+}
+
+for (const id of ["cfg-duration", "cfg-lead", "cfg-lookahead", "cfg-rate-id", "cfg-rate-en"]) {
+  document.getElementById(id).addEventListener("input", syncDirtyUi);
+  document.getElementById(id).addEventListener("change", syncDirtyUi);
+}
+
+document.getElementById("preset-mf").addEventListener("click", () => {
+  for (const d of ["1","2","3","4","5"]) state.config.weekly[d] = { enabled: true, slots: ["10:00", "13:00", "15:00", "19:30"] };
+  state.config.weekly["6"] = { enabled: false, slots: [] };
+  state.config.weekly["0"] = { enabled: false, slots: [] };
+  renderWeekly(); syncDirtyUi();
+});
+document.getElementById("preset-ms").addEventListener("click", () => {
+  for (const d of ["1","2","3","4","5"]) state.config.weekly[d] = { enabled: true, slots: ["10:00", "13:00", "15:00", "19:30"] };
+  state.config.weekly["6"] = { enabled: true, slots: ["10:00", "13:00"] };
+  state.config.weekly["0"] = { enabled: false, slots: [] };
+  renderWeekly(); syncDirtyUi();
+});
+document.getElementById("copy-mon").addEventListener("click", () => {
+  const mon = state.config.weekly["1"];
+  for (const d of ["2","3","4","5"]) state.config.weekly[d] = { enabled: mon.enabled, slots: [...mon.slots] };
+  renderWeekly(); syncDirtyUi();
+  showToast("Jadwal Senin disalin ke Sel–Jum.");
+});
+document.getElementById("reset-cfg").addEventListener("click", () => {
+  const orig = JSON.parse(state.savedConfigJson);
+  state.config.weekly = orig.weekly;
+  state.config.durationMin = orig.durationMin;
+  state.config.minLeadHours = orig.minLeadHours;
+  state.config.lookaheadDays = orig.lookaheadDays;
+  state.config.rateId = orig.rateId;
+  state.config.rateEn = orig.rateEn;
+  hydrateConfigInputs();
+  renderWeekly();
+  syncDirtyUi();
+});
+document.getElementById("save-cfg").addEventListener("click", async () => {
+  const btn = document.getElementById("save-cfg");
+  btn.disabled = true;
+  const payload = currentConfigPayload();
+  const res = await fetch("/admin/api/config", {
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+  });
+  btn.disabled = false;
+  if (res.ok) { showToast("Jadwal mingguan tersimpan!"); await load(); }
+  else showToast("Gagal menyimpan jadwal.", true);
+});
+
+/* Holiday Calendar & Block Form */
+function syncBlkSummary() {
   const from = document.getElementById("blk-from").value;
-  if (!from) { status.textContent = "Pilih tanggal dulu"; return; }
-  const blockType = document.getElementById("blk-type").value;
-  const slots = document.getElementById("blk-slots").value.split(",").map(s => s.trim()).filter(Boolean);
+  const to = document.getElementById("blk-to").value || from;
+  const node = document.getElementById("blk-selected-summary");
+  if (!from) { node.textContent = "Pilih tanggal"; return; }
+  node.textContent = from === to ? fmtDateWeek(from) : from + " → " + to;
+}
+
+function renderSlotPickers() {
+  const wrap = document.getElementById("blk-slot-pickers");
+  wrap.replaceChildren();
+  const from = document.getElementById("blk-from").value || todayWibStr();
+  const dow = new Date(from + "T00:00:00Z").getUTCDay();
+  const baseSlots = state.config?.weekly?.[String(dow)]?.slots || ["10:00", "13:00", "15:00", "19:30"];
+  const allSlots = [...new Set([...baseSlots, ...blkSelectedSlots])].sort();
+  for (const s of allSlots) {
+    const active = blkSelectedSlots.has(s);
+    wrap.append(el("button", {
+      type: "button",
+      class: "slot-pick",
+      "aria-pressed": String(active),
+      text: s,
+      onclick: () => {
+        if (blkSelectedSlots.has(s)) blkSelectedSlots.delete(s);
+        else blkSelectedSlots.add(s);
+        renderSlotPickers();
+      },
+    }));
+  }
+}
+
+function setBlkMode(mode) {
+  blkMode = mode;
+  document.getElementById("mode-all").setAttribute("aria-pressed", String(mode === "all_day"));
+  document.getElementById("mode-slots").setAttribute("aria-pressed", String(mode === "slots"));
+  document.getElementById("blk-slots-wrap").hidden = mode !== "slots";
+  if (mode === "slots") renderSlotPickers();
+}
+document.getElementById("mode-all").addEventListener("click", () => setBlkMode("all_day"));
+document.getElementById("mode-slots").addEventListener("click", () => setBlkMode("slots"));
+document.getElementById("blk-add-custom-time").addEventListener("click", () => {
+  const v = document.getElementById("blk-custom-time").value;
+  if (!v) return;
+  blkSelectedSlots.add(v);
+  renderSlotPickers();
+});
+
+function renderHolidayCalendar() {
+  const label = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(calYear, calMonth, 1)));
+  document.getElementById("cal-month-label").textContent = label;
+  const grid = document.getElementById("cal-grid");
+  grid.replaceChildren();
+  for (const d of ["M", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]) {
+    grid.append(el("span", { class: "cal-dow", text: d }));
+  }
+
+  const allDayMap = new Set();
+  const partialMap = new Set();
+  for (const b of state.blockedDates) {
+    if (b.block_type === "all_day") allDayMap.add(b.date_wib);
+    else partialMap.add(b.date_wib);
+  }
+  const from = document.getElementById("blk-from").value;
+  const to = document.getElementById("blk-to").value || from;
+
+  const first = new Date(Date.UTC(calYear, calMonth, 1));
+  const daysInMonth = new Date(Date.UTC(calYear, calMonth + 1, 0)).getUTCDate();
+  const leadBlanks = (first.getUTCDay() + 6) % 7;
+  const totalCells = Math.ceil((leadBlanks + daysInMonth) / 7) * 7;
+
+  for (let i = 0; i < totalCells; i++) {
+    if (i % 7 === 0) grid.append(el("span", { class: "cal-wk", text: "M" + (Math.floor(i / 7) + 1) }));
+    const num = i - leadBlanks + 1;
+    if (num < 1 || num > daysInMonth) { grid.append(el("span")); continue; }
+    const key = calYear + "-" + String(calMonth + 1).padStart(2, "0") + "-" + String(num).padStart(2, "0");
+    let cls = "cal-day";
+    if (allDayMap.has(key)) cls += " is-blocked";
+    else if (partialMap.has(key)) cls += " is-partial";
+    if (key === from || key === to) cls += " is-selected";
+    else if (from && to && key > from && key < to) cls += " is-inrange";
+
+    grid.append(el("button", {
+      type: "button",
+      class: cls,
+      "aria-label": fmtDateWeek(key),
+      text: String(num),
+      onclick: () => {
+        const curFrom = document.getElementById("blk-from").value;
+        const curTo = document.getElementById("blk-to").value;
+        if (!curFrom || curFrom !== curTo || key <= curFrom) {
+          document.getElementById("blk-from").value = key;
+          document.getElementById("blk-to").value = key;
+        } else {
+          document.getElementById("blk-to").value = key;
+        }
+        syncBlkSummary();
+        renderSlotPickers();
+        renderHolidayCalendar();
+      },
+    }));
+  }
+}
+
+document.getElementById("cal-prev").addEventListener("click", () => {
+  const d = new Date(Date.UTC(calYear, calMonth - 1, 1));
+  calYear = d.getUTCFullYear(); calMonth = d.getUTCMonth();
+  renderHolidayCalendar();
+});
+document.getElementById("cal-next").addEventListener("click", () => {
+  const d = new Date(Date.UTC(calYear, calMonth + 1, 1));
+  calYear = d.getUTCFullYear(); calMonth = d.getUTCMonth();
+  renderHolidayCalendar();
+});
+for (const id of ["blk-from", "blk-to"]) {
+  document.getElementById(id).addEventListener("change", () => {
+    syncBlkSummary();
+    renderSlotPickers();
+    renderHolidayCalendar();
+  });
+}
+
+document.getElementById("blk-today").addEventListener("click", () => {
+  const t = todayWibStr();
+  document.getElementById("blk-from").value = t;
+  document.getElementById("blk-to").value = t;
+  calYear = Number(t.slice(0,4)); calMonth = Number(t.slice(5,7)) - 1;
+  syncBlkSummary(); renderSlotPickers(); renderHolidayCalendar();
+});
+document.getElementById("blk-tomorrow").addEventListener("click", () => {
+  const t = addDaysStr(todayWibStr(), 1);
+  document.getElementById("blk-from").value = t;
+  document.getElementById("blk-to").value = t;
+  calYear = Number(t.slice(0,4)); calMonth = Number(t.slice(5,7)) - 1;
+  syncBlkSummary(); renderSlotPickers(); renderHolidayCalendar();
+});
+document.getElementById("blk-weekend").addEventListener("click", () => {
+  const t = todayWibStr();
+  const dow = new Date(t + "T00:00:00Z").getUTCDay();
+  const satOffset = (6 - dow + 7) % 7;
+  const sat = addDaysStr(t, satOffset);
+  const sun = addDaysStr(sat, 1);
+  document.getElementById("blk-from").value = sat;
+  document.getElementById("blk-to").value = sun;
+  calYear = Number(sat.slice(0,4)); calMonth = Number(sat.slice(5,7)) - 1;
+  syncBlkSummary(); renderSlotPickers(); renderHolidayCalendar();
+});
+
+document.getElementById("add-blk").addEventListener("click", async () => {
+  const from = document.getElementById("blk-from").value;
+  if (!from) { showToast("Pilih tanggal dulu.", true); return; }
+  const slots = blkMode === "slots" ? [...blkSelectedSlots].sort() : [];
+  if (blkMode === "slots" && !slots.length) { showToast("Pilih minimal 1 jam yang diblokir.", true); return; }
   const res = await fetch("/admin/api/blocks", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       from,
       to: document.getElementById("blk-to").value || from,
-      blockType,
+      blockType: blkMode,
       slots,
       reason: document.getElementById("blk-reason").value.trim(),
     }),
   });
-  status.textContent = res.ok ? "Added!" : "Invalid input";
   if (res.ok) {
     document.getElementById("blk-reason").value = "";
+    blkSelectedSlots.clear();
+    showToast("Tanggal blokir ditambahkan.");
     await load();
+  } else {
+    showToast("Gagal menambahkan blokir.", true);
   }
-};
+});
 
-document.getElementById("save-gcal").onclick = async () => {
+function renderBlocks() {
+  const wrap = document.getElementById("blocks-list");
+  wrap.replaceChildren();
+  if (!state.blockedDates.length) {
+    wrap.append(el("div", { class: "empty-state" }, [
+      el("span", { class: "muted", text: "Belum ada tanggal libur atau blokir jam." }),
+    ]));
+    return;
+  }
+  for (const b of state.blockedDates) {
+    let slotText = "Libur seharian";
+    if (b.block_type === "slots") {
+      try { slotText = "Blokir jam: " + JSON.parse(b.slots_json || "[]").join(", "); } catch { slotText = "Blokir jam"; }
+    }
+    const delBtn = el("button", {
+      type: "button",
+      class: "btn sm danger",
+      text: "Hapus",
+      onclick: async () => {
+        const res = await fetch("/admin/api/blocks/" + encodeURIComponent(b.id), { method: "DELETE" });
+        if (res.ok) { showToast("Blokir dihapus."); await load(); }
+        else showToast("Gagal menghapus blokir.", true);
+      },
+    });
+    wrap.append(el("div", { class: "blk-item" }, [
+      el("div", {}, [
+        el("div", { class: "row" }, [
+          el("strong", { text: fmtDateWeek(b.date_wib) }),
+          el("span", { class: "pill " + (b.block_type === "all_day" ? "danger" : "gold"), text: slotText }),
+        ]),
+        b.reason ? el("div", { class: "muted", style: "margin-top:4px;", text: b.reason }) : null,
+      ]),
+      delBtn,
+    ]));
+  }
+}
+
+/* Google Calendar Sync */
+function renderGcal() {
+  const synced = Boolean(state.config?.gcalIcsConfigured);
+  const badge = document.getElementById("gcal-badge");
+  badge.className = "pill " + (synced ? "ok" : "neutral");
+  badge.textContent = synced ? "Connected" : "Not connected";
+  document.getElementById("gcal-status").textContent = synced
+    ? "Terhubung ke " + state.config.gcalIcsMasked
+    : "Belum terhubung. Slot hanya dicek dari jadwal mingguan, libur, dan booking D1.";
+  document.getElementById("host-feed").value = state.hostFeedUrl || "";
+}
+
+document.getElementById("save-gcal").addEventListener("click", async () => {
   const url = document.getElementById("gcal-url").value.trim();
-  const status = document.getElementById("gcal-status");
-  status.textContent = "Testing ICS…";
-  const res = await fetch("/admin/api/gcal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
+  if (!url) { showToast("Paste Secret iCal URL dulu.", true); return; }
+  const btn = document.getElementById("save-gcal");
+  btn.disabled = true;
+  const res = await fetch("/admin/api/gcal", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }),
+  });
+  btn.disabled = false;
   const data = await res.json().catch(() => ({}));
-  status.textContent = res.ok ? ("Saved! Detected " + (data.eventsCount ?? 0) + " events.") : ("Error: " + (data.error || "invalid"));
-  if (res.ok) document.getElementById("gcal-url").value = "";
-};
+  if (res.ok) {
+    document.getElementById("gcal-url").value = "";
+    showToast("Terhubung! " + (data.eventsCount ?? 0) + " event terdeteksi.");
+    await load();
+  } else {
+    showToast("Gagal sync: " + (data.error || "URL tidak valid"), true);
+  }
+});
 
-document.getElementById("clear-gcal").onclick = async () => {
-  await fetch("/admin/api/gcal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: "" }) });
-  await load();
-};
+document.getElementById("clear-gcal").addEventListener("click", async () => {
+  const res = await fetch("/admin/api/gcal", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: "" }),
+  });
+  if (res.ok) { showToast("Google Calendar diputus."); await load(); }
+});
 
-document.getElementById("copy-feed").onclick = async () => {
+document.getElementById("copy-feed").addEventListener("click", async () => {
   const inp = document.getElementById("host-feed");
+  if (!inp.value) return;
   try { await navigator.clipboard.writeText(inp.value); } catch { inp.select(); document.execCommand("copy"); }
-};
+  showToast("Host Feed URL disalin!");
+});
 
+document.getElementById("refresh-btn").addEventListener("click", async () => {
+  await load();
+  showToast("Data diperbarui.");
+});
+
+async function load() {
+  const res = await fetch("/admin/api/state", { cache: "no-store" });
+  if (!res.ok) { showToast("Gagal memuat data admin.", true); return; }
+  const data = await res.json();
+  state = {
+    ...data,
+    savedConfigJson: JSON.stringify({
+      weekly: data.config.weekly,
+      durationMin: data.config.durationMin,
+      minLeadHours: data.config.minLeadHours,
+      lookaheadDays: data.config.lookaheadDays,
+      rateId: data.config.rateId,
+      rateEn: data.config.rateEn,
+    }),
+  };
+  if (data.adminEmail) document.getElementById("host-email").textContent = data.adminEmail;
+  hydrateConfigInputs();
+  renderKpis();
+  renderBookings();
+  renderWeekly();
+  renderBlocks();
+  renderHolidayCalendar();
+  renderGcal();
+  syncDirtyUi();
+}
+
+const initHash = location.hash.slice(1);
+if (TABS.includes(initHash)) switchTab(initHash, false);
+const tStr = todayWibStr();
+document.getElementById("blk-from").value = tStr;
+document.getElementById("blk-to").value = tStr;
+syncBlkSummary();
 load();
 </script>
 </body>
@@ -841,7 +1863,14 @@ export default {
           gcalIcsMasked: maskUrl(config.gcalIcsUrl),
         };
         const hostFeedUrl = env.HOST_FEED_KEY ? `${BOOKING_ORIGIN}/api/host/feed.ics?key=${encodeURIComponent(env.HOST_FEED_KEY)}` : "";
-        return jsonResponse(request, { config: safeConfig, blockedDates, bookings: bookingsRes.results || [], hostFeedUrl }, 200, false);
+        return jsonResponse(request, {
+          adminEmail: admin.email || HOST_EMAIL,
+          topics: TOPICS,
+          config: safeConfig,
+          blockedDates,
+          bookings: bookingsRes.results || [],
+          hostFeedUrl,
+        }, 200, false);
       }
       if (request.method === "PUT" && pathname === "/admin/api/config") {
         let body;

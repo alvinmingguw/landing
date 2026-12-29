@@ -103,7 +103,12 @@ test("consultation self-booking integration and natural ID/EN copy are present",
   assert.ok(fs.existsSync(path.join(root, "booking/booking.css")), "Missing booking/booking.css");
   assert.ok(fs.existsSync(path.join(root, "booking/booking.js")), "Missing booking/booking.js");
   assert.ok(html.includes("data-open-booking"), "Missing self-booking trigger button");
+  assert.ok(html.includes("https://booking.alvinmingguw.biz.id/admin"), "Missing Host Admin footer link");
   assert.ok(!html.includes("Pratinjau"), "Stiff word 'Pratinjau' should not appear in index.html");
+  const bookingJs = fs.readFileSync(path.join(root, "booking/booking.js"), "utf8");
+  assert.ok(bookingJs.includes("${API_BASE}/admin"), "Missing Host Admin link in booking modal");
+  assert.ok(bookingJs.includes("data.durationMin"), "booking.js should sync durationMin from API");
+  assert.ok(bookingJs.includes("data.rateLabel"), "booking.js should sync rateLabel from API");
 });
 
 test("GKI health check remains on-demand inside monitorServices", () => {

@@ -1026,6 +1026,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       footer button {
         font-weight: 650;
       }
+      footer a.footer-admin {
+        font-weight: 650;
+        color: var(--secondary);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      footer a.footer-admin:hover {
+        color: var(--accent);
+      }
+      footer a.footer-admin svg {
+        width: 13px;
+        height: 13px;
+        flex: none;
+      }
       body:has(dialog[open]) {
         overflow: hidden;
       }
@@ -1830,7 +1845,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
       }
     </style>
-    <link rel="stylesheet" href="./booking/booking.css?v=2" />
+    <link rel="stylesheet" href="./booking/booking.css?v=3" />
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-en="Skip to content">Langsung ke isi</a>
@@ -2544,6 +2559,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <button data-legal="privacy" data-en="Privacy policy">Kebijakan Privasi</button>
         <button data-legal="refund" data-en="Refunds">Pengembalian Dana</button>
         <button id="open-privacy-prefs" type="button">Privacy &amp; Analytics</button>
+        <a class="footer-admin" href="https://booking.alvinmingguw.biz.id/admin" target="_blank" rel="noopener" aria-label="Host Admin Login">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span>Host Admin</span>
+        </a>
       </div>
     </footer>
     <aside id="privacy-bar" class="privacy-bar" role="region" aria-label="Preferensi privasi dan analitik" data-label="Privacy and analytics preferences" hidden>
@@ -3220,6 +3239,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         for (const section of $$("main section[id]")) active.observe(section);
       }
     </script>
-    <script type="module" src="./booking/booking.js?v=2"></script>
+    <script type="module" src="./booking/booking.js?v=3"></script>
   </body>
 </html>

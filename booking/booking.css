@@ -29,11 +29,42 @@ dialog.bk-dialog::backdrop {
   padding-right: 48px;
   margin-bottom: 18px;
 }
+.bk-eyebrow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 .bk-eyebrow {
   font: 700 11.5px/1.3 "Courier New", monospace;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent);
+}
+.bk-host-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.2px solid var(--rule);
+  font: 700 11px/1.2 "Courier New", monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--secondary);
+  text-decoration: none;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+.bk-host-link:hover {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--gold) 36%, transparent);
+  color: var(--ink);
+}
+.bk-host-link svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
 }
 .bk-head h3 {
   font: 800 clamp(26px, 3.8vw, 38px)/1.06 var(--head);
@@ -438,6 +469,7 @@ dialog.bk-dialog::backdrop {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .bk-host-link,
   .bk-topic,
   .bk-day,
   .bk-slot {
