@@ -19,6 +19,14 @@ and DM Sans (with SIL OFL licenses), and optimized product screenshots under
 - **Client & community work**: Jolie Dame, TemuStories, and GKI Perumnas Connect
   (with on-demand service status fetching `https://connect.gkiperumnas.org/api/integrations/health`
   only while its dialog is open).
+- **Consultation self-booking**: Interactive booking dialog (`booking/booking.css`,
+  `booking/booking.js`) backed by a free Cloudflare Worker + D1 database at
+  `https://booking.alvinmingguw.biz.id` (`workers/booking/`). Supports topic selection,
+  WIB slot picker (with automatic local timezone display), double-booking prevention,
+  instant Google Calendar invite links, `.ics` download, WhatsApp confirmation, and
+  self-service cancellation. Optional host Google Calendar busy-time sync is supported via
+  Worker secret `GOOGLE_CALENDAR_ICS_URL`; host subscription feed is at
+  `/api/host/feed.ics?key=<HOST_FEED_KEY>`.
 - **Cookie-free aggregate analytics & consent**: No tracking cookies are set.
   Optional cookie-free Cloudflare Web Analytics respects Global Privacy Control (GPC)
   and Do Not Track (DNT) signals for client-side beacon loading, with a compact consent

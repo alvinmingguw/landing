@@ -94,7 +94,16 @@ test("cookie-free analytics consent and GPC/DNT guards exist with zero cookie wr
 
 test("deployment scripts copy assets directory", () => {
   assert.ok(dockerfile.includes("COPY assets/ /usr/share/nginx/html/assets/"), "Dockerfile missing COPY assets/");
+  assert.ok(dockerfile.includes("COPY booking/ /usr/share/nginx/html/booking/"), "Dockerfile missing COPY booking/");
   assert.ok(deploySh.includes("assets"), "deploy.sh missing assets sync");
+  assert.ok(deploySh.includes("booking"), "deploy.sh missing booking sync");
+});
+
+test("consultation self-booking integration and natural ID/EN copy are present", () => {
+  assert.ok(fs.existsSync(path.join(root, "booking/booking.css")), "Missing booking/booking.css");
+  assert.ok(fs.existsSync(path.join(root, "booking/booking.js")), "Missing booking/booking.js");
+  assert.ok(html.includes("data-open-booking"), "Missing self-booking trigger button");
+  assert.ok(!html.includes("Pratinjau"), "Stiff word 'Pratinjau' should not appear in index.html");
 });
 
 test("GKI health check remains on-demand inside monitorServices", () => {

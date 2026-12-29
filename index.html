@@ -14,7 +14,7 @@
     <meta property="og:title" content="Alvin Mingguw — Studio Mingguw" />
     <meta
       property="og:description"
-      content="Produk digital rilis stabil dan pratinjau Studio Mingguw, proyek klien, musik, dan layanan rekayasa perangkat lunak."
+      content="Produk digital stable dan preview Studio Mingguw, proyek klien, musik, dan konsultasi IT."
     />
     <meta property="og:url" content="https://alvinmingguw.biz.id" />
     <link
@@ -1311,6 +1311,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           z-index: 1;
         }
       }
+      .rate-cta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+      }
+      @media (max-width: 720px) {
+        .rate-cta {
+          align-items: flex-start;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         :root {
           scroll-behavior: auto;
@@ -1795,6 +1806,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         transform: none;
         box-shadow: none;
       }
+      .rate-cta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+      }
+      @media (max-width: 720px) {
+        .rate-cta {
+          align-items: flex-start;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         .product-card,
         .product-shot img,
@@ -1808,6 +1830,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
       }
     </style>
+    <link rel="stylesheet" href="./booking/booking.css?v=1" />
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-en="Skip to content">Langsung ke isi</a>
@@ -2124,10 +2147,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="section-head">
           <h2>
             <svg viewBox="0 0 50 50" aria-hidden="true"><use href="#burst" /></svg>
-            <span data-en="Stable releases">Rilis stabil</span>
+            <span data-en="Products">Produk</span>
           </h2>
           <a href="#ekosistem" class="textlink">
-            <span data-en="Directory">Direktori</span>
+            <span data-en="See all">Lihat semua</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
           </a>
         </div>
@@ -2138,11 +2161,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </a>
             <div class="product-body">
               <div class="product-meta">
-                <span class="channel-badge" data-en="Stable · v1.0.29">Stabil · v1.0.29</span>
+                <span class="channel-badge">Stable · v1.0.29</span>
               </div>
               <h3>SlatePurr</h3>
               <p class="product-desc" data-en="Offline camera reports for DITs &amp; film crews — HTML, PDF, and Excel.">
-                Laporan kamera offline untuk DIT &amp; kru film — HTML, PDF, dan Excel.
+                Laporan kamera offline buat DIT &amp; kru film — HTML, PDF, dan Excel.
               </p>
               <div class="platform-tags">
                 <span class="platform-tag">macOS ARM64</span>
@@ -2154,7 +2177,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                   <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
                 </a>
                 <a class="btn-sm" href="https://slatepurr.alvinmingguw.biz.id/#sample" target="_blank" rel="noopener">Sample</a>
-                <a class="btn-sm" href="https://slatepurr.alvinmingguw.biz.id/member" target="_blank" rel="noopener" data-en="Download">Unduh</a>
+                <a class="btn-sm" href="https://slatepurr.alvinmingguw.biz.id/member" target="_blank" rel="noopener">Download</a>
               </div>
             </div>
           </article>
@@ -2165,11 +2188,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </a>
             <div class="product-body">
               <div class="product-meta">
-                <span class="channel-badge" data-en="Stable · SaaS">Stabil · SaaS</span>
+                <span class="channel-badge">Stable · SaaS</span>
               </div>
               <h3>PayBridge</h3>
               <p class="product-desc" data-en="Prepare bulk transfers and reconcile bank statements.">
-                Siapkan transfer massal dan cocokkan mutasi bank.
+                Bulk transfer &amp; rekonsiliasi mutasi bank dalam satu alur.
               </p>
               <div class="platform-tags">
                 <span class="platform-tag">Web</span>
@@ -2190,11 +2213,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </a>
             <div class="product-body">
               <div class="product-meta">
-                <span class="channel-badge" data-en="Stable">Stabil</span>
+                <span class="channel-badge">Stable</span>
               </div>
               <h3>Barengan</h3>
               <p class="product-desc" data-en="Split shared subscriptions and track monthly bills.">
-                Bagi biaya langganan paket bersama dan pantau tagihan.
+                Patungan langganan paket bareng &amp; pantau tagihan bulanan.
               </p>
               <div class="platform-tags">
                 <span class="platform-tag">Web</span>
@@ -2212,7 +2235,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <section id="studio-lab" class="client-work" aria-labelledby="lab-title">
           <div class="client-heading">
             <div>
-              <span class="tag" data-en="Previews">Pratinjau</span>
+              <span class="tag">Preview</span>
               <h3 id="lab-title">Studio Lab</h3>
             </div>
           </div>
@@ -2223,11 +2246,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </a>
               <div class="product-body">
                 <div class="product-meta">
-                  <span class="channel-badge" data-en="Preview · v1.0.1">Pratinjau · v1.0.1</span>
+                  <span class="channel-badge">Preview · v1.0.1</span>
                 </div>
                 <h4>PointerSmith</h4>
                 <p class="product-desc" data-en="Remap presentation remote buttons without touching your keyboard.">
-                  Atur ulang tombol remote presentasi tanpa mengubah keyboard.
+                  Remap tombol remote presentasi tanpa ubah keyboard.
                 </p>
                 <div class="platform-tags">
                   <span class="platform-tag">macOS ARM64</span>
@@ -2240,7 +2263,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                     <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
                   </a>
                   <a class="btn-sm" href="https://pointersmith.alvinmingguw.biz.id/updates/PointerSmith-1.0.1-macos-arm64.dmg" target="_blank" rel="noopener">Mac v1.0.1</a>
-                  <a class="btn-sm" href="https://pointersmith.alvinmingguw.biz.id/downloads/windows-test/PointerSmith-1.0.1-windows-x64-test.exe" target="_blank" rel="noopener" data-en="Win test">Win uji</a>
+                  <a class="btn-sm" href="https://pointersmith.alvinmingguw.biz.id/downloads/windows-test/PointerSmith-1.0.1-windows-x64-test.exe" target="_blank" rel="noopener">Win test</a>
                 </div>
               </div>
             </article>
@@ -2251,11 +2274,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </a>
               <div class="product-body">
                 <div class="product-meta">
-                  <span class="channel-badge" data-en="Web + Preview">Web + Pratinjau</span>
+                  <span class="channel-badge">Web + Preview</span>
                 </div>
                 <h4>OrchestraVision</h4>
                 <p class="product-desc" data-en="Interactive orchestra stage map for MIDI and MusicXML.">
-                  Peta panggung orkestra interaktif untuk MIDI dan MusicXML.
+                  Stage map orkestra interaktif untuk MIDI &amp; MusicXML.
                 </p>
                 <div class="platform-tags">
                   <span class="platform-tag">Web</span>
@@ -2277,11 +2300,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </a>
               <div class="product-body">
                 <div class="product-meta">
-                  <span class="channel-badge" data-en="Web + Preview">Web + Pratinjau</span>
+                  <span class="channel-badge">Web + Preview</span>
                 </div>
                 <h4>LoudnessAlert</h4>
                 <p class="product-desc" data-en="dBFS and LUFS monitor for loud peaks, silence, and signal loss.">
-                  Monitor dBFS dan LUFS untuk puncak suara, hening, dan sinyal putus.
+                  Monitor dBFS &amp; LUFS untuk peak, silent, dan signal drop.
                 </p>
                 <div class="platform-tags">
                   <span class="platform-tag">Web Sim</span>
@@ -2302,11 +2325,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </a>
               <div class="product-body">
                 <div class="product-meta">
-                  <span class="channel-badge" data-en="Web + Preview">Web + Pratinjau</span>
+                  <span class="channel-badge">Web + Preview</span>
                 </div>
                 <h4>AeroCrash Insight</h4>
                 <p class="product-desc" data-en="Local CSV workspace for comparing aviation incident records.">
-                  Workspace CSV lokal untuk membandingkan data insiden aviasi.
+                  CSV workspace lokal untuk bandingkan data insiden aviasi.
                 </p>
                 <div class="platform-tags">
                   <span class="platform-tag">Web CSV</span>
@@ -2317,7 +2340,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                     <span>Workspace</span>
                     <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
                   </a>
-                  <a class="btn-sm" href="https://aerocrash.alvinmingguw.biz.id/" target="_blank" rel="noopener" data-en="Case study">Studi kasus</a>
+                  <a class="btn-sm" href="https://aerocrash.alvinmingguw.biz.id/" target="_blank" rel="noopener">Case study</a>
                 </div>
               </div>
             </article>
@@ -2328,11 +2351,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </a>
               <div class="product-body">
                 <div class="product-meta">
-                  <span class="channel-badge" data-en="Preview · v0.1.1">Pratinjau · v0.1.1</span>
+                  <span class="channel-badge">Preview · v0.1.1</span>
                 </div>
                 <h4>Stagebox Manager</h4>
                 <p class="product-desc" data-en="Read-only Midas DL32 &amp; Behringer S32 firmware preflight via WebHID.">
-                  Pemeriksaan firmware baca-saja Midas DL32 &amp; Behringer S32 via WebHID.
+                  Read-only firmware check Midas DL32 &amp; Behringer S32 via WebHID.
                 </p>
                 <div class="platform-tags">
                   <span class="platform-tag">Chrome / Edge WebHID</span>
@@ -2362,7 +2385,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </div>
               <div>
                 <h4>Jolie Dame</h4>
-                <p data-en="Catalog &amp; order workflows for Paris personal shopping.">Katalog &amp; alur pesanan personal shopper Paris.</p>
+                <p data-en="Catalog &amp; order workflows for Paris personal shopping.">Katalog &amp; order system untuk personal shopper Paris.</p>
                 <div class="client-links">
                   <a class="textlink" href="https://joliedame.id/" target="_blank" rel="noopener">joliedame.id</a>
                 </div>
@@ -2389,8 +2412,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 <p data-en="Community operations &amp; GKI Presenter v0.1.12.">Operasional komunitas &amp; GKI Presenter v0.1.12.</p>
                 <div class="client-links">
                   <a class="textlink" href="https://gkiperumnas.org/" target="_blank" rel="noopener">gkiperumnas.org</a>
-                  <a class="textlink" href="https://github.com/alvinmingguw/gki-presenter-downloads/releases/tag/v0.1.12" target="_blank" rel="noopener" data-en="Presenter v0.1.12">Presenter v0.1.12</a>
-                  <button class="textlink" type="button" id="open-gki-status" data-en="Status">Status</button>
+                  <a class="textlink" href="https://github.com/alvinmingguw/gki-presenter-downloads/releases/tag/v0.1.12" target="_blank" rel="noopener">Presenter v0.1.12</a>
+                  <button class="textlink" type="button" id="open-gki-status">Status</button>
                 </div>
               </div>
             </article>
@@ -2405,8 +2428,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </h2>
           <div class="filters" role="group" aria-label="Filter">
             <button data-filter="all" data-en="All" aria-pressed="true">Semua</button>
-            <button data-filter="stable" data-en="Stable">Rilis stabil</button>
-            <button data-filter="preview" data-en="Preview &amp; Lab">Pratinjau &amp; Lab</button>
+            <button data-filter="stable">Stable</button>
+            <button data-filter="preview">Preview &amp; Lab</button>
             <button data-filter="clients" data-en="Clients &amp; Community">Klien &amp; Komunitas</button>
           </div>
         </div>
@@ -2457,7 +2480,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 Arsitektur cloud, otomasi alur kerja, dan AI/RAG.
               </p>
             </div>
-            <strong data-en="From Rp 500,000/session">Mulai Rp 500.000/sesi</strong>
+            <div class="rate-cta">
+              <strong data-en="From Rp 500,000/session">Mulai Rp 500.000/sesi</strong>
+              <button type="button" class="btn-sm primary" data-open-booking="it-cloud">
+                <span data-en="Book a session">Book sesi</span>
+                <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
+              </button>
+            </div>
           </article>
           <article>
             <div>
@@ -2499,6 +2528,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 Instagram
                 <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
               </a>
+              <button type="button" class="btn-sm primary" data-open-booking="it-cloud">
+                <span data-en="Book consultation">Book konsultasi</span>
+                <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
+              </button>
             </div>
           </div>
         </div>
@@ -2510,12 +2543,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <button data-legal="terms" data-en="Terms &amp; conditions">Syarat &amp; Ketentuan</button>
         <button data-legal="privacy" data-en="Privacy policy">Kebijakan Privasi</button>
         <button data-legal="refund" data-en="Refunds">Pengembalian Dana</button>
-        <button id="open-privacy-prefs" type="button" data-en="Privacy &amp; Analytics">Privasi &amp; Analitik</button>
+        <button id="open-privacy-prefs" type="button">Privacy &amp; Analytics</button>
       </div>
     </footer>
     <aside id="privacy-bar" class="privacy-bar" role="region" aria-label="Preferensi privasi dan analitik" data-label="Privacy and analytics preferences" hidden>
       <p data-en="No cookies. Allow aggregate visit stats?">
-        Tanpa cookie. Izinkan statistik kunjungan agregat?
+        No cookies. Izinkan aggregate visit stats?
       </p>
       <div class="privacy-bar-actions">
         <button type="button" class="btn-sm" data-analytics-choice="denied" data-en="Decline">Tolak</button>
@@ -2552,8 +2585,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             { href: "https://slatepurr.alvinmingguw.biz.id/member", label: { id: "Unduh (Member Area)", en: "Downloads (Member Area)" } },
           ],
           filter: "stable",
-          cat: { id: "Stabil · v1.0.29", en: "Stable · v1.0.29" },
-          short: { id: "Suite laporan kamera offline untuk DIT & kru film.", en: "Offline camera report suite for DITs & film crews." },
+          cat: { id: "Stable · v1.0.29", en: "Stable · v1.0.29" },
+          short: { id: "Laporan kamera offline buat DIT & kru film.", en: "Offline camera report suite for DITs & film crews." },
           full: {
             id: "Suite laporan kamera offline (sebelumnya CineLog Pro). Pindai kartu lokal, verifikasi SHA-256, dan ekspor laporan HTML, PDF, atau Excel.",
             en: "Offline camera report suite (formerly CineLog Pro). Scan cards locally, verify SHA-256 offloads, and export HTML, PDF, or Excel logs.",
@@ -2569,8 +2602,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             { href: "https://paybridge.alvinmingguw.biz.id/mulai", label: { id: "Paket & trial", en: "Plans & trial" } },
           ],
           filter: "stable",
-          cat: { id: "Stabil · SaaS", en: "Stable · SaaS" },
-          short: { id: "Persiapan pembayaran massal & rekonsiliasi mutasi.", en: "Bulk payment preparation & bank reconciliation." },
+          cat: { id: "Stable · SaaS", en: "Stable · SaaS" },
+          short: { id: "Bulk transfer & rekonsiliasi mutasi bank.", en: "Bulk payment preparation & bank reconciliation." },
           full: {
             id: "Siapkan batch transfer massal, validasi rekening & kode BIC, lalu cocokkan mutasi PDF bank. Transfer dana tetap dilakukan melalui bank Anda.",
             en: "Prepare bulk payment batches, validate accounts & BIC codes, and reconcile bank statement PDFs. Transfers always remain with your bank.",
@@ -2583,8 +2616,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           domain: "barengan.alvinmingguw.biz.id",
           url: "https://barengan.alvinmingguw.biz.id/",
           filter: "stable",
-          cat: { id: "Stabil · Web App", en: "Stable · Web App" },
-          short: { id: "Manajemen langganan paket bersama yang transparan.", en: "Transparent shared family subscription manager." },
+          cat: { id: "Stable · Web App", en: "Stable · Web App" },
+          short: { id: "Patungan langganan paket bareng & tagihan.", en: "Transparent shared family subscription manager." },
           full: {
             id: "Bandingkan layanan, cek slot family kosong, bagi biaya bulanan secara transparan, dan pantau tagihan berulang di satu tempat.",
             en: "Compare plans, check open family slots, split monthly costs transparently, and track recurring bills in one place.",
@@ -2597,8 +2630,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           domain: "alvinmingguw.biz.id/audio/",
           url: "./audio/",
           filter: "stable",
-          cat: { id: "Stabil · Katalog", en: "Stable · Catalog" },
-          short: { id: "Katalog preorder gear audio, musik, dan gitar.", en: "Preorder catalog for audio, music, and guitar gear." },
+          cat: { id: "Stable · Catalog", en: "Stable · Catalog" },
+          short: { id: "Preorder gear audio, musik, dan gitar.", en: "Preorder catalog for audio, music, and guitar gear." },
           full: {
             id: "Etalase preorder gear audio, musik, dan gitar Studio Mingguw. Pembayaran dan stok dikelola langsung melalui Tokopedia.",
             en: "Studio Mingguw's preorder catalog for audio, music, and guitar gear. Checkout and inventory are handled directly on Tokopedia.",
@@ -2611,7 +2644,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           domain: "github.com/alvinmingguw/gki-presenter-downloads",
           url: "https://github.com/alvinmingguw/gki-presenter-downloads/releases/tag/v0.1.12",
           filter: "stable",
-          cat: { id: "Stabil · v0.1.12", en: "Stable · v0.1.12" },
+          cat: { id: "Stable · v0.1.12", en: "Stable · v0.1.12" },
           short: { id: "Rilis desktop publik untuk presentasi ibadah.", en: "Public desktop release for worship presentations." },
           full: {
             id: "Installer resmi GKI Presenter Desktop v0.1.12 untuk macOS (.dmg) dan Windows x64 (.exe) lengkap dengan SHA256SUMS.txt.",
@@ -2629,8 +2662,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             { href: "https://pointersmith.alvinmingguw.biz.id/downloads/windows-test/PointerSmith-1.0.1-windows-x64-test.exe", label: { id: "Win x64 v1.0.1 uji", en: "Win x64 v1.0.1 test" } },
           ],
           filter: "preview",
-          cat: { id: "Pratinjau · v1.0.1", en: "Preview · v1.0.1" },
-          short: { id: "Ubah pintasan tombol presenter per perangkat.", en: "Remap presentation remote buttons per device." },
+          cat: { id: "Preview · v1.0.1", en: "Preview · v1.0.1" },
+          short: { id: "Remap tombol remote presentasi per perangkat.", en: "Remap presentation remote buttons per device." },
           full: {
             id: "Ubah pintasan tombol remote presentasi tanpa mengubah keyboard. Build DMG Mac ARM64 bertanda tangan lokal; EXE uji Windows x64 belum ditandatangani (butuh Visual C++ v14 x64 runtime).",
             en: "Remap presentation remote buttons without altering your keyboard. Mac ARM64 DMG is locally signed; Windows x64 test EXE is unsigned (requires Visual C++ v14 x64 runtime).",
@@ -2646,8 +2679,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             { href: "https://orchestravision.alvinmingguw.biz.id/", label: { id: "Info Studio Preview", en: "Studio preview info" } },
           ],
           filter: "preview",
-          cat: { id: "Web + Pratinjau 2.0.4", en: "Web + Preview 2.0.4" },
-          short: { id: "Peta panggung orkestra untuk MIDI & MusicXML.", en: "Orchestra stage map for MIDI & MusicXML." },
+          cat: { id: "Web + Preview 2.0.4", en: "Web + Preview 2.0.4" },
+          short: { id: "Stage map orkestra untuk MIDI & MusicXML.", en: "Orchestra stage map for MIDI & MusicXML." },
           full: {
             id: "Buka MIDI atau MusicXML di browser tanpa instalasi. Desktop Studio 2.0.4 Preview 15 menambahkan rundown cue dan proyektor layar kedua (akses berwenang).",
             en: "Open MIDI or MusicXML in your browser with no install. Desktop Studio 2.0.4 Preview 15 adds cue rundowns and second-screen projection (authorized access).",
@@ -2660,10 +2693,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           domain: "loudnessalert.alvinmingguw.biz.id",
           url: "https://loudnessalert.alvinmingguw.biz.id/",
           filter: "preview",
-          cat: { id: "Simulasi Web + Pratinjau 0.7", en: "Web Sim + Preview 0.7" },
-          short: { id: "Monitor dBFS, LUFS-S, dan sinyal terputus.", en: "Monitor dBFS, LUFS-S, and lost input signals." },
+          cat: { id: "Web Sim + Preview 0.7", en: "Web Sim + Preview 0.7" },
+          short: { id: "Monitor dBFS, LUFS-S, dan signal drop.", en: "Monitor dBFS, LUFS-S, and lost input signals." },
           full: {
-            id: "Simulasi browser berjalan tanpa mikrofon. Pratinjau desktop FOH Studio 0.7 (macOS 14+ ARM64) & Rust Studio memerlukan akses berwenang.",
+            id: "Simulasi browser jalan tanpa mikrofon. Desktop preview FOH Studio 0.7 (macOS 14+ ARM64) & Rust Studio memerlukan akses berwenang.",
             en: "Browser simulation runs without a microphone. Desktop FOH Studio 0.7 (macOS 14+ ARM64) & Rust Studio previews require authorized access.",
           },
           tags: ["Web Simulation", "macOS 14+ ARM64 Preview"],
@@ -2677,10 +2710,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             { href: "https://aerocrash.alvinmingguw.biz.id/", label: { id: "Studi kasus & demo", en: "Case study & demo" } },
           ],
           filter: "preview",
-          cat: { id: "Web + Pratinjau 0.5.1", en: "Web + Preview 0.5.1" },
-          short: { id: "Studi kasus data aviasi & workspace CSV lokal.", en: "Aviation data case study & local CSV workspace." },
+          cat: { id: "Web + Preview 0.5.1", en: "Web + Preview 0.5.1" },
+          short: { id: "Aviation data case study & local CSV workspace.", en: "Aviation data case study & local CSV workspace." },
           full: {
-            id: "Impor CSV langsung di browser tanpa unggah untuk membandingkan kelompok insiden dan mengekspor ringkasan. Pratinjau desktop 0.5.1 (macOS ARM64, ad-hoc signed) memerlukan akses berwenang.",
+            id: "Impor CSV langsung di browser tanpa upload buat bandingkan kelompok insiden dan export ringkasan. Desktop preview 0.5.1 (macOS ARM64, ad-hoc signed) memerlukan akses berwenang.",
             en: "Import CSV directly in your browser without uploading to compare incident groups and export summaries. Desktop preview 0.5.1 (macOS ARM64, ad-hoc signed) requires authorized access.",
           },
           tags: ["Web (Local CSV)", "macOS ARM64 Preview"],
@@ -2691,8 +2724,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           domain: "stagebox.alvinmingguw.biz.id",
           url: "https://stagebox.alvinmingguw.biz.id/",
           filter: "preview",
-          cat: { id: "Pratinjau · v0.1.1", en: "Preview · v0.1.1" },
-          short: { id: "Preflight firmware baca-saja DL32 / S32.", en: "Read-only firmware preflight for DL32 / S32." },
+          cat: { id: "Preview · v0.1.1", en: "Preview · v0.1.1" },
+          short: { id: "Read-only firmware check DL32 / S32.", en: "Read-only firmware preflight for DL32 / S32." },
           full: {
             id: "Pemeriksaan preflight firmware baca-saja untuk Midas DL32 & Behringer S32 via WebHID dan SHA-256 lokal. Tidak mencakup transport flashing MCU.",
             en: "Read-only firmware preflight checker for Midas DL32 & Behringer S32 via WebHID and local SHA-256. No MCU flashing transport included.",
@@ -3187,5 +3220,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         for (const section of $$("main section[id]")) active.observe(section);
       }
     </script>
+    <script type="module" src="./booking/booking.js?v=1"></script>
   </body>
 </html>

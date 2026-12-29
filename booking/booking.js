@@ -1,0 +1,581 @@
+const API_BASE = "https://booking.alvinmingguw.biz.id";
+const HOST_EMAIL = "alvin.mingguw@gmail.com";
+const HOST_WA = "6285777371049";
+
+const DEFAULT_TOPICS = {
+  "it-cloud": { id: "IT & Cloud", en: "IT & Cloud" },
+  "ai-rag": { id: "AI, RAG & Automation", en: "AI, RAG & Automation" },
+  "app-saas": { id: "App & SaaS", en: "App & SaaS" },
+  "audio-tech": { id: "Audio & Broadcast Tech", en: "Audio & Broadcast Tech" },
+};
+
+const COPY = {
+  id: {
+    eyebrow: "Konsultasi · 60 menit · Online",
+    title: "Book sesi bareng Alvin.",
+    sub: "Mulai Rp 500.000/sesi · pilih jadwal yang cocok, langsung dapet invite Google Calendar.",
+    step1: "1. Jadwal",
+    step2: "2. Detail",
+    step3: "3. Confirmed",
+    pickTopic: "Topik",
+    pickDate: "Pilih tanggal",
+    pickTime: "Pilih jam",
+    loading: "Cek jadwal terbaru…",
+    noSlots: "Belum ada slot di tanggal ini.",
+    booked: "Booked",
+    continueBtn: "Lanjut isi detail →",
+    backBtn: "← Ganti jadwal",
+    nameLabel: "Nama",
+    namePh: "Nama kamu",
+    emailLabel: "Email",
+    emailPh: "kamu@domain.com",
+    notesLabel: "Brief singkat (opsional)",
+    notesPh: "Ceritain dikit konteks atau masalah yang mau dibahas…",
+    submitBtn: "Confirm booking",
+    submitting: "Booking…",
+    confirmedTag: "BOOKED",
+    confirmedTitle: "Jadwal kamu aman!",
+    refLabel: "Booking ref",
+    topicLabel: "Topik",
+    timeLabel: "Waktu",
+    guestLabel: "Guest",
+    addGcal: "Add to Google Calendar",
+    downloadIcs: "Download .ics",
+    sendWa: "Chat WhatsApp",
+    cancelBtn: "Cancel booking",
+    cancelling: "Membatalkan…",
+    cancelledMsg: "Booking dibatalkan. Slot sudah terbuka lagi.",
+    bookAnother: "Book jadwal lain",
+    closeLabel: "Tutup",
+    fallbackTitle: "Jadwal live belum kebuka",
+    fallbackDesc: "Tenang — langsung book via Google Calendar, WhatsApp, atau Email di bawah.",
+    errSlotTaken: "Slot barusan keambil orang lain. Pilih jam lain ya.",
+    errName: "Isi nama minimal 2 karakter.",
+    errEmail: "Format email belum valid.",
+    errRate: "Terlalu banyak percobaan. Coba lagi nanti atau chat WhatsApp.",
+    errGeneric: "Gagal booking. Coba lagi atau hubungi via WhatsApp.",
+  },
+  en: {
+    eyebrow: "Consultation · 60 min · Online",
+    title: "Book a session with Alvin.",
+    sub: "From Rp 500,000/session · pick a slot and get an instant Google Calendar invite.",
+    step1: "1. Schedule",
+    step2: "2. Details",
+    step3: "3. Confirmed",
+    pickTopic: "Topic",
+    pickDate: "Pick a date",
+    pickTime: "Pick a time",
+    loading: "Loading availability…",
+    noSlots: "No open slots on this date.",
+    booked: "Booked",
+    continueBtn: "Continue →",
+    backBtn: "← Change time",
+    nameLabel: "Name",
+    namePh: "Your name",
+    emailLabel: "Email",
+    emailPh: "you@domain.com",
+    notesLabel: "Short brief (optional)",
+    notesPh: "What would you like to discuss?",
+    submitBtn: "Confirm booking",
+    submitting: "Booking…",
+    confirmedTag: "BOOKED",
+    confirmedTitle: "You’re booked!",
+    refLabel: "Booking ref",
+    topicLabel: "Topic",
+    timeLabel: "Time",
+    guestLabel: "Guest",
+    addGcal: "Add to Google Calendar",
+    downloadIcs: "Download .ics",
+    sendWa: "Confirm on WhatsApp",
+    cancelBtn: "Cancel booking",
+    cancelling: "Cancelling…",
+    cancelledMsg: "Booking cancelled. The slot is open again.",
+    bookAnother: "Book another slot",
+    closeLabel: "Close",
+    fallbackTitle: "Live calendar unavailable",
+    fallbackDesc: "No worries — reach out directly via Google Calendar, WhatsApp, or Email below.",
+    errSlotTaken: "That slot was just taken. Please pick another time.",
+    errName: "Please enter at least 2 characters for your name.",
+    errEmail: "Please enter a valid email address.",
+    errRate: "Too many attempts. Please try again later or message WhatsApp.",
+    errGeneric: "Booking failed. Please try again or reach out on WhatsApp.",
+  },
+};
+
+export function getLang() {
+  return typeof document !== "undefined" && document.documentElement.lang === "en" ? "en" : "id";
+}
+
+export function formatLocalTime(startUtc, userTz) {
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: userTz,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(new Date(startUtc));
+  } catch {
+    return "";
+  }
+}
+
+export function formatDateLong(startUtc, lang) {
+  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", {
+    timeZone: "Asia/Jakarta",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(startUtc)) + " WIB";
+}
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const child of Array.isArray(children) ? children : [children]) {
+    if (child) node.append(child);
+  }
+  return node;
+}
+
+function buildFallbackLinks(topicLabel, lang) {
+  const waText = lang === "en"
+    ? `Hi Alvin, I'd like to book a ${topicLabel} consultation session.`
+    : `Halo Alvin, saya mau book sesi konsultasi ${topicLabel}.`;
+  return {
+    gcal: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Studio Mingguw — ${topicLabel}`)}&add=${encodeURIComponent(HOST_EMAIL)}`,
+    wa: `https://wa.me/${HOST_WA}?text=${encodeURIComponent(waText)}`,
+    mailto: `mailto:${HOST_EMAIL}?subject=${encodeURIComponent(`Consultation — ${topicLabel}`)}`,
+  };
+}
+
+function initBooking() {
+  if (typeof document === "undefined") return;
+  const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jakarta";
+  let dialog = null;
+  let state = {
+    step: 1,
+    topic: "it-cloud",
+    topics: DEFAULT_TOPICS,
+    days: [],
+    selectedDate: null,
+    selectedSlot: null,
+    loading: false,
+    failed: false,
+    submitting: false,
+    error: "",
+    confirmed: null,
+    cancelled: false,
+  };
+
+  function ensureDialog() {
+    if (dialog) return dialog;
+    dialog = el("dialog", { id: "booking-modal", class: "bk-dialog", "aria-labelledby": "bk-title" });
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    document.body.append(dialog);
+    return dialog;
+  }
+
+  async function loadAvailability() {
+    state.loading = true;
+    state.failed = false;
+    state.error = "";
+    render();
+    try {
+      const res = await fetch(`${API_BASE}/api/availability`, {
+        cache: "no-store",
+        credentials: "omit",
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      state.topics = data.topics || DEFAULT_TOPICS;
+      state.days = Array.isArray(data.days) ? data.days : [];
+      if (!state.selectedDate || !state.days.some((d) => d.date === state.selectedDate)) {
+        const firstOpen = state.days.find((d) => d.slots.some((s) => s.available)) || state.days[0];
+        state.selectedDate = firstOpen ? firstOpen.date : null;
+      }
+    } catch {
+      state.failed = true;
+    } finally {
+      state.loading = false;
+      render();
+    }
+  }
+
+  function render() {
+    const dlg = ensureDialog();
+    const lang = getLang();
+    const t = COPY[lang];
+    const topics = state.topics;
+    const topicLabel = topics[state.topic]?.[lang] || topics[state.topic]?.en || state.topic;
+
+    const closeBtn = el("button", {
+      type: "button",
+      class: "round bk-close",
+      "aria-label": t.closeLabel,
+      text: "×",
+      onclick: () => dlg.close(),
+    });
+
+    const head = el("div", { class: "bk-head" }, [
+      el("div", { class: "bk-eyebrow", text: t.eyebrow }),
+      el("h3", { id: "bk-title", text: t.title }),
+      el("p", { class: "bk-sub", text: t.sub }),
+    ]);
+
+    const steps = el("div", { class: "bk-steps", role: "list" }, [
+      el("span", { class: "bk-step", "aria-current": state.step === 1 ? "step" : undefined, text: t.step1 }),
+      el("span", { class: "bk-step", "aria-current": state.step === 2 ? "step" : undefined, text: t.step2 }),
+      el("span", { class: "bk-step", "aria-current": state.step === 3 ? "step" : undefined, text: t.step3 }),
+    ]);
+
+    const bodyNodes = [];
+
+    if (state.step === 1) {
+      const topicRow = el("div", { class: "bk-topics", role: "group", "aria-label": t.pickTopic });
+      for (const [key, labels] of Object.entries(topics)) {
+        topicRow.append(
+          el("button", {
+            type: "button",
+            class: "bk-topic",
+            "aria-pressed": String(state.topic === key),
+            text: labels[lang] || labels.en,
+            onclick: () => {
+              state.topic = key;
+              render();
+            },
+          }),
+        );
+      }
+      bodyNodes.push(topicRow);
+
+      if (state.loading) {
+        bodyNodes.push(el("div", { class: "bk-panel bk-empty", text: t.loading }));
+      } else if (state.failed) {
+        const fb = buildFallbackLinks(topicLabel, lang);
+        bodyNodes.push(
+          el("div", { class: "bk-fallback" }, [
+            el("strong", { text: t.fallbackTitle }),
+            el("p", { class: "bk-sub", text: t.fallbackDesc }),
+            el("div", { class: "bk-ticket-actions" }, [
+              el("a", { class: "btn-sm primary", href: fb.gcal, target: "_blank", rel: "noopener", text: t.addGcal }),
+              el("a", { class: "btn-sm", href: fb.wa, target: "_blank", rel: "noopener", text: t.sendWa }),
+              el("a", { class: "btn-sm", href: fb.mailto, text: "Email" }),
+            ]),
+          ]),
+        );
+      } else {
+        const dayMap = new Map(state.days.map((d) => [d.date, d]));
+        const firstDate = state.days[0]?.date;
+        const lastDate = state.days[state.days.length - 1]?.date;
+        const monthLabel = firstDate
+          ? new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", {
+              month: "long",
+              year: "numeric",
+              timeZone: "UTC",
+            }).format(new Date(firstDate + "T00:00:00Z"))
+          : "";
+
+        const calGrid = el("div", { class: "bk-cal-grid" });
+        const dows = lang === "en" ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+        for (const d of dows) calGrid.append(el("span", { class: "bk-dow", text: d }));
+
+        if (firstDate && lastDate) {
+          const startD = new Date(firstDate + "T00:00:00Z");
+          const endD = new Date(lastDate + "T00:00:00Z");
+          const startDow = (startD.getUTCDay() + 6) % 7; // Mon=0
+          for (let i = 0; i < startDow; i++) calGrid.append(el("span"));
+          for (let cur = new Date(startD); cur <= endD; cur.setUTCDate(cur.getUTCDate() + 1)) {
+            const key = cur.toISOString().slice(0, 10);
+            const dayData = dayMap.get(key);
+            const openCount = dayData ? dayData.slots.filter((s) => s.available).length : 0;
+            calGrid.append(
+              el("button", {
+                type: "button",
+                class: openCount > 0 ? "bk-day has-slots" : "bk-day",
+                disabled: openCount === 0,
+                "aria-pressed": String(state.selectedDate === key),
+                "aria-label": `${key} (${openCount})`,
+                text: String(cur.getUTCDate()),
+                onclick: () => {
+                  state.selectedDate = key;
+                  state.selectedSlot = null;
+                  state.error = "";
+                  render();
+                },
+              }),
+            );
+          }
+        }
+
+        const calPanel = el("div", { class: "bk-panel" }, [
+          el("div", { class: "bk-cal-head" }, [el("span", { text: monthLabel }), el("span", { text: "WIB (UTC+7)" })]),
+          calGrid,
+        ]);
+
+        const activeDay = state.selectedDate ? dayMap.get(state.selectedDate) : null;
+        const slotList = el("div", { class: "bk-slots-list" });
+        if (activeDay && activeDay.slots.length) {
+          for (const slot of activeDay.slots) {
+            const localStr = userTz !== "Asia/Jakarta" ? formatLocalTime(slot.startUtc, userTz) : "";
+            slotList.append(
+              el("button", {
+                type: "button",
+                class: "bk-slot",
+                disabled: !slot.available,
+                "aria-pressed": String(state.selectedSlot?.startUtc === slot.startUtc),
+                onclick: () => {
+                  state.selectedSlot = slot;
+                  state.error = "";
+                  render();
+                },
+              }, [
+                el("span", { text: `${slot.wibTime} WIB` }),
+                el("small", {
+                  text: !slot.available ? t.booked : localStr ? `${localStr} local` : "60m",
+                }),
+              ]),
+            );
+          }
+        } else {
+          slotList.append(el("p", { class: "bk-empty", text: t.noSlots }));
+        }
+
+        const slotsPanel = el("div", { class: "bk-panel" }, [
+          el("p", { class: "bk-slots-title", text: state.selectedDate || t.pickTime }),
+          slotList,
+          el("p", { class: "bk-tz", text: userTz !== "Asia/Jakarta" ? `Timezone: ${userTz}` : "Asia/Jakarta (WIB)" }),
+        ]);
+
+        bodyNodes.push(el("div", { class: "bk-grid" }, [calPanel, slotsPanel]));
+        if (state.error) bodyNodes.push(el("p", { class: "bk-error", role: "alert", text: state.error }));
+        bodyNodes.push(
+          el("div", { class: "bk-footer" }, [
+            el("span", { class: "bk-sub", text: state.selectedSlot ? `${topicLabel} · ${state.selectedDate} ${state.selectedSlot.wibTime} WIB` : "" }),
+            el("button", {
+              type: "button",
+              class: "btn-sm primary",
+              disabled: !state.selectedSlot,
+              text: t.continueBtn,
+              onclick: () => {
+                if (!state.selectedSlot) return;
+                state.step = 2;
+                state.error = "";
+                render();
+              },
+            }),
+          ]),
+        );
+      }
+    } else if (state.step === 2) {
+      const nameInput = el("input", { id: "bk-name", name: "name", type: "text", required: true, minlength: "2", maxlength: "80", placeholder: t.namePh, autocomplete: "name" });
+      const emailInput = el("input", { id: "bk-email", name: "email", type: "email", required: true, maxlength: "120", placeholder: t.emailPh, autocomplete: "email" });
+      const notesInput = el("textarea", { id: "bk-notes", name: "notes", maxlength: "600", placeholder: t.notesPh });
+      const hpInput = el("input", { class: "bk-hp", name: "website", type: "text", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
+
+      const form = el("form", {
+        class: "bk-form",
+        onsubmit: async (ev) => {
+          ev.preventDefault();
+          const name = nameInput.value.trim();
+          const email = emailInput.value.trim();
+          if (name.length < 2) {
+            state.error = t.errName;
+            render();
+            return;
+          }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+            state.error = t.errEmail;
+            render();
+            return;
+          }
+          state.submitting = true;
+          state.error = "";
+          render();
+          try {
+            const res = await fetch(`${API_BASE}/api/bookings`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "omit",
+              body: JSON.stringify({
+                topic: state.topic,
+                startUtc: state.selectedSlot.startUtc,
+                name,
+                email,
+                notes: notesInput.value.trim(),
+                timezone: userTz,
+                website: hpInput.value,
+              }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 409) {
+              state.error = t.errSlotTaken;
+              state.step = 1;
+              state.selectedSlot = null;
+              await loadAvailability();
+              return;
+            }
+            if (res.status === 429) {
+              state.error = t.errRate;
+              return;
+            }
+            if (!res.ok) {
+              state.error = t.errGeneric;
+              return;
+            }
+            state.confirmed = { ...data, guestName: name, guestEmail: email };
+            state.cancelled = false;
+            state.step = 3;
+          } catch {
+            state.error = t.errGeneric;
+          } finally {
+            state.submitting = false;
+            render();
+          }
+        },
+      }, [
+        el("div", { class: "bk-summary" }, [
+          el("span", { text: topicLabel }),
+          el("span", { text: "·" }),
+          el("span", { text: formatDateLong(state.selectedSlot.startUtc, lang) }),
+        ]),
+        state.error ? el("p", { class: "bk-error", role: "alert", text: state.error }) : null,
+        el("div", { class: "bk-field" }, [el("label", { for: "bk-name", text: t.nameLabel }), nameInput]),
+        el("div", { class: "bk-field" }, [el("label", { for: "bk-email", text: t.emailLabel }), emailInput]),
+        el("div", { class: "bk-field" }, [el("label", { for: "bk-notes", text: t.notesLabel }), notesInput]),
+        hpInput,
+        el("div", { class: "bk-footer" }, [
+          el("button", {
+            type: "button",
+            class: "btn-sm",
+            text: t.backBtn,
+            onclick: () => {
+              state.step = 1;
+              state.error = "";
+              render();
+            },
+          }),
+          el("button", {
+            type: "submit",
+            class: "btn-sm primary",
+            disabled: state.submitting,
+            text: state.submitting ? t.submitting : t.submitBtn,
+          }),
+        ]),
+      ]);
+      bodyNodes.push(form);
+    } else if (state.step === 3 && state.confirmed) {
+      const c = state.confirmed;
+      const ticket = el("div", { class: "bk-ticket" }, [
+        el("div", { class: "bk-ticket-top" }, [
+          el("span", { class: "channel-badge", text: state.cancelled ? "CANCELLED" : t.confirmedTag }),
+          el("span", { class: "bk-code", text: c.code }),
+        ]),
+        el("div", { class: "bk-ticket-body" }, [
+          el("div", { class: "bk-ticket-row" }, [el("span", { text: t.topicLabel }), el("strong", { text: c.topicLabel })]),
+          el("div", { class: "bk-ticket-row" }, [el("span", { text: t.timeLabel }), el("strong", { text: formatDateLong(c.startUtc, lang) })]),
+          el("div", { class: "bk-ticket-row" }, [el("span", { text: t.guestLabel }), el("strong", { text: `${c.guestName} · ${c.guestEmail}` })]),
+          state.cancelled
+            ? el("p", { class: "bk-sub", text: t.cancelledMsg })
+            : el("div", { class: "bk-ticket-actions" }, [
+                el("a", { class: "btn-sm primary", href: c.googleCalendarUrl, target: "_blank", rel: "noopener", text: t.addGcal }),
+                el("a", { class: "btn-sm", href: c.icsUrl, download: `Studio-Mingguw-${c.code}.ics`, text: t.downloadIcs }),
+                el("a", { class: "btn-sm", href: c.whatsappUrl, target: "_blank", rel: "noopener", text: t.sendWa }),
+              ]),
+          state.error ? el("p", { class: "bk-error", role: "alert", text: state.error }) : null,
+        ]),
+      ]);
+      bodyNodes.push(ticket);
+      const bottomRow = el("div", { class: "bk-footer" });
+      if (!state.cancelled) {
+        bottomRow.append(
+          el("button", {
+            type: "button",
+            class: "bk-cancel-link",
+            text: state.submitting ? t.cancelling : t.cancelBtn,
+            onclick: async () => {
+              state.submitting = true;
+              state.error = "";
+              render();
+              try {
+                const res = await fetch(`${API_BASE}/api/bookings/${c.code}/cancel`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  credentials: "omit",
+                  body: JSON.stringify({ token: c.manageToken }),
+                });
+                if (!res.ok) throw new Error("cancel failed");
+                state.cancelled = true;
+              } catch {
+                state.error = t.errGeneric;
+              } finally {
+                state.submitting = false;
+                render();
+              }
+            },
+          }),
+        );
+      } else {
+        bottomRow.append(el("span"));
+      }
+      bottomRow.append(
+        el("button", {
+          type: "button",
+          class: "btn-sm",
+          text: t.bookAnother,
+          onclick: () => {
+            state.step = 1;
+            state.selectedSlot = null;
+            state.confirmed = null;
+            state.cancelled = false;
+            loadAvailability();
+          },
+        }),
+      );
+      bodyNodes.push(bottomRow);
+    }
+
+    const shell = el("div", { class: "bk-shell" }, [closeBtn, head, steps, ...bodyNodes]);
+    dlg.replaceChildren(shell);
+  }
+
+  function openBooking(defaultTopic = "it-cloud") {
+    if (DEFAULT_TOPICS[defaultTopic]) state.topic = defaultTopic;
+    state.step = 1;
+    state.selectedSlot = null;
+    state.confirmed = null;
+    state.cancelled = false;
+    state.error = "";
+    const dlg = ensureDialog();
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+    loadAvailability();
+  }
+
+  window.openStudioBooking = openBooking;
+
+  for (const trigger of document.querySelectorAll("[data-open-booking]")) {
+    trigger.addEventListener("click", () => openBooking(trigger.dataset.openBooking || "it-cloud"));
+  }
+
+  function checkHash() {
+    if (location.hash === "#konsultasi" || location.hash === "#booking") {
+      openBooking("it-cloud");
+    }
+  }
+  window.addEventListener("hashchange", checkHash);
+  checkHash();
+}
+
+initBooking();

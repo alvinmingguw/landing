@@ -9,6 +9,8 @@ mkdir -p /app/alvin-landing/assets
 cp -R "$DIR/assets/." /app/alvin-landing/assets/
 mkdir -p /app/alvin-landing/audio
 cp -R "$DIR/audio/." /app/alvin-landing/audio/
+mkdir -p /app/alvin-landing/booking
+cp -R "$DIR/booking/." /app/alvin-landing/booking/
 echo "[deploy] restarting alvin-landing.service"
 systemctl restart alvin-landing.service
 echo "[deploy] done."
