@@ -1479,23 +1479,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
 
       /* Product showcase grids & brand-matched cards */
-      .section-intro {
-        max-width: 62ch;
-        margin-top: 12px;
-        color: var(--secondary);
-        font-size: 16px;
-        line-height: 1.55;
-      }
-      .release-note-banner {
-        margin-top: 14px;
-        padding: 11px 16px;
-        border: 1.5px dashed var(--rule);
-        border-radius: 14px;
-        background: color-mix(in srgb, var(--gold) 12%, transparent);
-        color: var(--secondary);
-        font-size: 14px;
-        line-height: 1.45;
-      }
       .product-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1615,10 +1598,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         transform: scale(1.035);
       }
       .product-body {
-        padding: clamp(18px, 1.9vw, 24px);
+        padding: clamp(16px, 1.8vw, 22px);
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
         flex: 1;
       }
       .product-meta {
@@ -1672,17 +1655,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         line-height: 1.5;
         margin: 0;
       }
-      .product-caveat {
-        font-size: 12.5px;
-        line-height: 1.4;
-        color: var(--secondary);
-        border-left: 3px solid var(--brand-accent, var(--rule));
-        padding-left: 10px;
-        margin: 2px 0 0;
-      }
       .product-actions {
         margin-top: auto;
-        padding-top: 12px;
+        padding-top: 10px;
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
@@ -1692,12 +1667,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
-        min-height: 44px;
-        padding: 0 15px;
+        gap: 6px;
+        min-height: 40px;
+        padding: 0 13px;
         border-radius: 999px;
         border: 1.6px solid var(--ink);
-        font-size: 13.5px;
+        font-size: 13px;
         font-weight: 700;
         letter-spacing: -0.01em;
         transition:
@@ -1760,29 +1735,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       /* Cookie-free aggregate analytics consent bar */
       .privacy-bar {
         position: fixed;
-        inset: auto 16px 16px 16px;
+        inset: auto 16px 14px 16px;
         z-index: 450;
-        max-width: 720px;
+        max-width: 560px;
         margin-inline: auto;
-        padding: 16px 18px;
+        padding: 10px 14px;
         border: 2px solid var(--ink);
-        border-radius: 18px;
+        border-radius: 16px;
         background: var(--paper);
         color: var(--ink);
-        box-shadow: 4px 5px 0 var(--ink);
+        box-shadow: 3px 4px 0 var(--ink);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 14px 20px;
+        gap: 10px 14px;
         flex-wrap: wrap;
       }
       .privacy-bar[hidden] {
         display: none;
       }
       .privacy-bar p {
-        flex: 1 1 280px;
-        font-size: 13.5px;
-        line-height: 1.45;
+        flex: 1 1 210px;
+        font-size: 13px;
+        line-height: 1.35;
         color: var(--secondary);
       }
       .privacy-bar strong {
@@ -1791,8 +1766,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       .privacy-bar-actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 6px;
         align-items: center;
+      }
+      .privacy-bar .btn-sm {
+        min-height: 38px;
+        padding: 0 14px;
+        font-size: 13px;
       }
       .privacy-status {
         margin-top: 14px;
@@ -2147,13 +2127,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <span data-en="Stable releases">Rilis stabil</span>
           </h2>
           <a href="#ekosistem" class="textlink">
-            <span data-en="Explore the directory">Lihat direktori</span>
+            <span data-en="Directory">Direktori</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
           </a>
         </div>
-        <p class="section-intro" data-en="Production apps and software ready for everyday use. Preview and test builds are listed separately in Studio Lab below.">
-          Aplikasi dan perangkat lunak produksi yang siap dipakai harian. Build pratinjau dan uji coba dipisahkan di bagian Studio Lab di bawah.
-        </p>
         <div class="product-grid" id="stable-products">
           <article class="product-card" data-brand="slatepurr" data-channel="stable">
             <a class="product-shot" href="https://slatepurr.alvinmingguw.biz.id/" target="_blank" rel="noopener">
@@ -2164,20 +2141,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 <span class="channel-badge" data-en="Stable · v1.0.29">Stabil · v1.0.29</span>
               </div>
               <h3>SlatePurr</h3>
-              <p class="product-desc" data-en="Offline camera report suite for DITs &amp; film crews (formerly CineLog Pro). Scan cards locally, verify SHA-256 offloads, and export HTML, PDF, or Excel logs.">
-                Suite laporan kamera offline untuk DIT &amp; kru film (sebelumnya CineLog Pro). Pindai kartu lokal, verifikasi SHA-256, dan ekspor laporan HTML, PDF, atau Excel.
+              <p class="product-desc" data-en="Offline camera reports for DITs &amp; film crews — HTML, PDF, and Excel.">
+                Laporan kamera offline untuk DIT &amp; kru film — HTML, PDF, dan Excel.
               </p>
               <div class="platform-tags">
-                <span class="platform-tag">macOS Apple Silicon</span>
+                <span class="platform-tag">macOS ARM64</span>
                 <span class="platform-tag">Windows x64</span>
               </div>
               <div class="product-actions">
                 <a class="btn-sm primary" href="https://slatepurr.alvinmingguw.biz.id/" target="_blank" rel="noopener">
-                  <span data-en="Open SlatePurr">Buka SlatePurr</span>
+                  <span data-en="Open">Buka</span>
                   <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
                 </a>
-                <a class="btn-sm" href="https://slatepurr.alvinmingguw.biz.id/#sample" target="_blank" rel="noopener" data-en="Sample report">Sample report</a>
-                <a class="btn-sm" href="https://slatepurr.alvinmingguw.biz.id/member" target="_blank" rel="noopener" data-en="Downloads">Unduh</a>
+                <a class="btn-sm" href="https://slatepurr.alvinmingguw.biz.id/#sample" target="_blank" rel="noopener">Sample</a>
+                <a class="btn-sm" href="https://slatepurr.alvinmingguw.biz.id/member" target="_blank" rel="noopener" data-en="Download">Unduh</a>
               </div>
             </div>
           </article>
@@ -2191,18 +2168,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 <span class="channel-badge" data-en="Stable · SaaS">Stabil · SaaS</span>
               </div>
               <h3>PayBridge</h3>
-              <p class="product-desc" data-en="Prepare bulk payment batches, validate accounts &amp; BIC codes, and reconcile bank statement PDFs. Transfers always remain with your bank.">
-                Siapkan batch transfer massal, validasi rekening &amp; kode BIC, lalu cocokkan mutasi PDF bank. Transfer dana tetap dilakukan melalui bank Anda.
+              <p class="product-desc" data-en="Prepare bulk transfers and reconcile bank statements.">
+                Siapkan transfer massal dan cocokkan mutasi bank.
               </p>
               <div class="platform-tags">
                 <span class="platform-tag">Web</span>
               </div>
               <div class="product-actions">
                 <a class="btn-sm primary" href="https://paybridge.alvinmingguw.biz.id/landing" target="_blank" rel="noopener">
-                  <span data-en="Open PayBridge">Buka PayBridge</span>
+                  <span data-en="Open">Buka</span>
                   <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
                 </a>
-                <a class="btn-sm" href="https://paybridge.alvinmingguw.biz.id/mulai" target="_blank" rel="noopener" data-en="Plans &amp; trial">Paket &amp; trial</a>
+                <a class="btn-sm" href="https://paybridge.alvinmingguw.biz.id/mulai" target="_blank" rel="noopener" data-en="Plans">Paket</a>
               </div>
             </div>
           </article>
@@ -2213,18 +2190,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </a>
             <div class="product-body">
               <div class="product-meta">
-                <span class="channel-badge" data-en="Stable · Web App">Stabil · Web App</span>
+                <span class="channel-badge" data-en="Stable">Stabil</span>
               </div>
               <h3>Barengan</h3>
-              <p class="product-desc" data-en="Manage shared family subscriptions: compare plans, check open slots, split monthly costs transparently, and track recurring bills in one place.">
-                Kelola langganan paket bersama: bandingkan layanan, cek slot family kosong, bagi biaya transparan, dan pantau tagihan bulanan di satu tempat.
+              <p class="product-desc" data-en="Split shared subscriptions and track monthly bills.">
+                Bagi biaya langganan paket bersama dan pantau tagihan.
               </p>
               <div class="platform-tags">
                 <span class="platform-tag">Web</span>
               </div>
               <div class="product-actions">
                 <a class="btn-sm primary" href="https://barengan.alvinmingguw.biz.id/" target="_blank" rel="noopener">
-                  <span data-en="Open Barengan">Buka Barengan</span>
+                  <span data-en="Open">Buka</span>
                   <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
                 </a>
               </div>
@@ -2235,12 +2212,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <section id="studio-lab" class="client-work" aria-labelledby="lab-title">
           <div class="client-heading">
             <div>
-              <span class="tag" data-en="Preview channel · separate from stable">Kanal pratinjau · terpisah dari rilis stabil</span>
-              <h3 id="lab-title" data-en="Previews &amp; Studio Lab">Pratinjau &amp; Studio Lab</h3>
+              <span class="tag" data-en="Previews">Pratinjau</span>
+              <h3 id="lab-title">Studio Lab</h3>
             </div>
-            <p data-en="Public browser demos and early desktop previews. Read each platform note before installing test builds.">
-              Demo web publik dan pratinjau desktop awal. Baca catatan platform tiap produk sebelum memasang build uji coba.
-            </p>
           </div>
           <div class="product-grid" id="preview-products">
             <article class="product-card" data-brand="pointersmith" data-channel="preview">
@@ -2252,24 +2226,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                   <span class="channel-badge" data-en="Preview · v1.0.1">Pratinjau · v1.0.1</span>
                 </div>
                 <h4>PointerSmith</h4>
-                <p class="product-desc" data-en="Remap presentation remote buttons per device without altering your keyboard. Try the browser simulator or download desktop preview builds.">
-                  Ubah pintasan tombol presenter per perangkat tanpa mengubah keyboard. Coba simulasi tombol di browser atau unduh build uji desktop.
+                <p class="product-desc" data-en="Remap presentation remote buttons without touching your keyboard.">
+                  Atur ulang tombol remote presentasi tanpa mengubah keyboard.
                 </p>
                 <div class="platform-tags">
                   <span class="platform-tag">macOS ARM64</span>
                   <span class="platform-tag">Windows x64</span>
                   <span class="platform-tag">Web Demo</span>
                 </div>
-                <p class="product-caveat" data-en="Local-signed Mac ARM64 DMG; unsigned Windows x64 test EXE (requires Visual C++ v14 x64 runtime).">
-                  DMG Mac ARM64 tanda tangan lokal; EXE uji Windows x64 belum ditandatangani (butuh Visual C++ v14 x64 runtime).
-                </p>
                 <div class="product-actions">
                   <a class="btn-sm primary" href="https://pointersmith.alvinmingguw.biz.id/" target="_blank" rel="noopener">
-                    <span data-en="Simulator &amp; info">Simulasi &amp; info</span>
+                    <span data-en="Open">Buka</span>
                     <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
                   </a>
-                  <a class="btn-sm" href="https://pointersmith.alvinmingguw.biz.id/updates/PointerSmith-1.0.1-macos-arm64.dmg" target="_blank" rel="noopener">Mac ARM64 v1.0.1</a>
-                  <a class="btn-sm" href="https://pointersmith.alvinmingguw.biz.id/downloads/windows-test/PointerSmith-1.0.1-windows-x64-test.exe" target="_blank" rel="noopener" data-en="Win x64 test">Win x64 uji</a>
+                  <a class="btn-sm" href="https://pointersmith.alvinmingguw.biz.id/updates/PointerSmith-1.0.1-macos-arm64.dmg" target="_blank" rel="noopener">Mac v1.0.1</a>
+                  <a class="btn-sm" href="https://pointersmith.alvinmingguw.biz.id/downloads/windows-test/PointerSmith-1.0.1-windows-x64-test.exe" target="_blank" rel="noopener" data-en="Win test">Win uji</a>
                 </div>
               </div>
             </article>
@@ -2280,25 +2251,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </a>
               <div class="product-body">
                 <div class="product-meta">
-                  <span class="channel-badge" data-en="Web App + Preview 2.0.4">Web App + Pratinjau 2.0.4</span>
+                  <span class="channel-badge" data-en="Web + Preview">Web + Pratinjau</span>
                 </div>
                 <h4>OrchestraVision</h4>
-                <p class="product-desc" data-en="Open MIDI or MusicXML in your browser to watch each orchestra section light up on a stage map. Desktop Studio adds cue rundowns and second-screen projection.">
-                  Buka MIDI atau MusicXML di browser untuk mengikuti sorotan tiap seksi orkestra di denah panggung. Desktop Studio menambahkan rundown cue dan proyektor.
+                <p class="product-desc" data-en="Interactive orchestra stage map for MIDI and MusicXML.">
+                  Peta panggung orkestra interaktif untuk MIDI dan MusicXML.
                 </p>
                 <div class="platform-tags">
-                  <span class="platform-tag">Web (MIDI/MusicXML)</span>
-                  <span class="platform-tag">macOS &amp; Win Preview</span>
+                  <span class="platform-tag">Web</span>
+                  <span class="platform-tag">Studio Preview</span>
                 </div>
-                <p class="product-caveat" data-en="Public browser viewer needs no install; Desktop Studio 2.0.4 Preview 15 requires authorized access.">
-                  Viewer web publik tanpa instalasi; Desktop Studio 2.0.4 Preview 15 memerlukan akses berwenang.
-                </p>
                 <div class="product-actions">
                   <a class="btn-sm primary" href="https://orchestravision.alvinmingguw.biz.id/app/" target="_blank" rel="noopener">
-                    <span data-en="Open web viewer">Buka viewer web</span>
+                    <span>Viewer</span>
                     <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
                   </a>
-                  <a class="btn-sm" href="https://orchestravision.alvinmingguw.biz.id/" target="_blank" rel="noopener" data-en="Studio preview info">Info Studio</a>
+                  <a class="btn-sm" href="https://orchestravision.alvinmingguw.biz.id/" target="_blank" rel="noopener">Studio</a>
                 </div>
               </div>
             </article>
@@ -2309,22 +2277,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </a>
               <div class="product-body">
                 <div class="product-meta">
-                  <span class="channel-badge" data-en="Web Sim + Preview 0.7">Simulasi Web + Pratinjau 0.7</span>
+                  <span class="channel-badge" data-en="Web + Preview">Web + Pratinjau</span>
                 </div>
                 <h4>LoudnessAlert</h4>
-                <p class="product-desc" data-en="Monitor dBFS and LUFS-S levels, configure alert thresholds, and distinguish loud peaks from silence or lost input. Browser simulation needs no microphone.">
-                  Pantau level dBFS dan LUFS-S, atur ambang peringatan, dan bedakan puncak suara keras dari hening atau sinyal terputus. Simulasi web tanpa mikrofon.
+                <p class="product-desc" data-en="dBFS and LUFS monitor for loud peaks, silence, and signal loss.">
+                  Monitor dBFS dan LUFS untuk puncak suara, hening, dan sinyal putus.
                 </p>
                 <div class="platform-tags">
-                  <span class="platform-tag">Web Simulation</span>
-                  <span class="platform-tag">macOS 14+ ARM64 Preview</span>
+                  <span class="platform-tag">Web Sim</span>
+                  <span class="platform-tag">macOS Preview</span>
                 </div>
-                <p class="product-caveat" data-en="Browser simulation runs immediately; FOH Studio 0.7 &amp; Rust Studio previews require authorized access.">
-                  Simulasi web langsung berjalan; pratinjau FOH Studio 0.7 &amp; Rust Studio memerlukan akses berwenang.
-                </p>
                 <div class="product-actions">
                   <a class="btn-sm primary" href="https://loudnessalert.alvinmingguw.biz.id/" target="_blank" rel="noopener">
-                    <span data-en="Open simulator &amp; info">Simulasi &amp; info</span>
+                    <span data-en="Open">Buka</span>
                     <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
                   </a>
                 </div>
@@ -2337,22 +2302,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </a>
               <div class="product-body">
                 <div class="product-meta">
-                  <span class="channel-badge" data-en="Web Workspace + Preview 0.5.1">Workspace Web + Pratinjau 0.5.1</span>
+                  <span class="channel-badge" data-en="Web + Preview">Web + Pratinjau</span>
                 </div>
                 <h4>AeroCrash Insight</h4>
-                <p class="product-desc" data-en="Aviation data engineering case study &amp; browser-local CSV research workspace. Import CSV without uploading, compare incident groups, and export summaries.">
-                  Studi kasus rekayasa data aviasi &amp; workspace CSV lokal di browser. Impor data tanpa unggah, bandingkan kelompok insiden, dan ekspor ringkasan.
+                <p class="product-desc" data-en="Local CSV workspace for comparing aviation incident records.">
+                  Workspace CSV lokal untuk membandingkan data insiden aviasi.
                 </p>
                 <div class="platform-tags">
-                  <span class="platform-tag">Web (Local CSV)</span>
-                  <span class="platform-tag">macOS ARM64 Preview</span>
+                  <span class="platform-tag">Web CSV</span>
+                  <span class="platform-tag">macOS Preview</span>
                 </div>
-                <p class="product-caveat" data-en="Browser workspace stays 100% local; Desktop preview 0.5.1 (ad-hoc signed) requires authorized access.">
-                  Workspace web 100% lokal; pratinjau desktop 0.5.1 (ad-hoc signed) memerlukan akses berwenang.
-                </p>
                 <div class="product-actions">
                   <a class="btn-sm primary" href="https://aerocrash.alvinmingguw.biz.id/app/" target="_blank" rel="noopener">
-                    <span data-en="Open CSV workspace">Buka workspace CSV</span>
+                    <span>Workspace</span>
                     <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
                   </a>
                   <a class="btn-sm" href="https://aerocrash.alvinmingguw.biz.id/" target="_blank" rel="noopener" data-en="Case study">Studi kasus</a>
@@ -2366,21 +2328,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </a>
               <div class="product-body">
                 <div class="product-meta">
-                  <span class="channel-badge" data-en="Read-Only Preview · v0.1.1">Pratinjau Baca-Saja · v0.1.1</span>
+                  <span class="channel-badge" data-en="Preview · v0.1.1">Pratinjau · v0.1.1</span>
                 </div>
                 <h4>Stagebox Manager</h4>
-                <p class="product-desc" data-en="Read-only firmware preflight checker for Midas DL32 &amp; Behringer S32 via WebHID and local SHA-256 verification without uploading files.">
-                  Pemeriksaan preflight firmware baca-saja untuk Midas DL32 &amp; Behringer S32 di browser via WebHID dan verifikasi SHA-256 lokal tanpa mengunggah file.
+                <p class="product-desc" data-en="Read-only Midas DL32 &amp; Behringer S32 firmware preflight via WebHID.">
+                  Pemeriksaan firmware baca-saja Midas DL32 &amp; Behringer S32 via WebHID.
                 </p>
                 <div class="platform-tags">
-                  <span class="platform-tag">Chrome / Edge Desktop (WebHID)</span>
+                  <span class="platform-tag">Chrome / Edge WebHID</span>
                 </div>
-                <p class="product-caveat" data-en="Read-only preflight v0.1.1 — no MCU flashing transport included.">
-                  Preflight baca-saja v0.1.1 — tidak mencakup transport flashing MCU.
-                </p>
                 <div class="product-actions">
                   <a class="btn-sm primary" href="https://stagebox.alvinmingguw.biz.id/" target="_blank" rel="noopener">
-                    <span data-en="Open Stagebox Manager">Buka Stagebox Manager</span>
+                    <span data-en="Open">Buka</span>
                     <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg>
                   </a>
                 </div>
@@ -2392,10 +2351,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="client-work" aria-labelledby="client-work-title">
           <div class="client-heading">
             <div>
-              <span class="tag" data-en="Collaborations &amp; community">Kolaborasi &amp; komunitas</span>
-              <h3 id="client-work-title" data-en="Client &amp; community work">Proyek klien &amp; komunitas</h3>
+              <span class="tag" data-en="Collaborations">Kolaborasi</span>
+              <h3 id="client-work-title" data-en="Clients &amp; community">Klien &amp; komunitas</h3>
             </div>
-            <p data-en="Websites, retail workflows, and community tools built with partners.">Website, sistem ritel, dan alat komunitas yang dibangun bersama mitra.</p>
           </div>
           <div class="client-grid client-grid-3">
             <article class="client-item">
@@ -2404,9 +2362,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </div>
               <div>
                 <h4>Jolie Dame</h4>
-                <p data-en="Catalog and order workflow systems partner for Paris personal shopping.">Mitra sistem katalog dan alur pesanan untuk layanan personal shopper Paris.</p>
+                <p data-en="Catalog &amp; order workflows for Paris personal shopping.">Katalog &amp; alur pesanan personal shopper Paris.</p>
                 <div class="client-links">
-                  <a class="textlink" href="https://joliedame.id/" target="_blank" rel="noopener" data-en="Visit Jolie Dame">Kunjungi Jolie Dame</a>
+                  <a class="textlink" href="https://joliedame.id/" target="_blank" rel="noopener">joliedame.id</a>
                 </div>
               </div>
             </article>
@@ -2416,9 +2374,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </div>
               <div>
                 <h4>TemuStories</h4>
-                <p data-en="Website for an independent documentary film production house by Riani Singgih.">Website rumah produksi film dokumenter independen oleh Riani Singgih.</p>
+                <p data-en="Documentary film production house website.">Website rumah produksi film dokumenter.</p>
                 <div class="client-links">
-                  <a class="textlink" href="https://temustories.my.id/" target="_blank" rel="noopener" data-en="Visit TemuStories">Kunjungi TemuStories</a>
+                  <a class="textlink" href="https://temustories.my.id/" target="_blank" rel="noopener">temustories.my.id</a>
                 </div>
               </div>
             </article>
@@ -2428,11 +2386,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </div>
               <div>
                 <h4>GKI Perumnas</h4>
-                <p data-en="Community operations platform plus GKI Presenter desktop releases (v0.1.12).">Platform operasional komunitas serta rilis desktop GKI Presenter (v0.1.12).</p>
+                <p data-en="Community operations &amp; GKI Presenter v0.1.12.">Operasional komunitas &amp; GKI Presenter v0.1.12.</p>
                 <div class="client-links">
                   <a class="textlink" href="https://gkiperumnas.org/" target="_blank" rel="noopener">gkiperumnas.org</a>
-                  <a class="textlink" href="https://github.com/alvinmingguw/gki-presenter-downloads/releases/tag/v0.1.12" target="_blank" rel="noopener" data-en="GKI Presenter v0.1.12">GKI Presenter v0.1.12</a>
-                  <button class="textlink" type="button" id="open-gki-status" data-en="Check live status">Cek status layanan</button>
+                  <a class="textlink" href="https://github.com/alvinmingguw/gki-presenter-downloads/releases/tag/v0.1.12" target="_blank" rel="noopener" data-en="Presenter v0.1.12">Presenter v0.1.12</a>
+                  <button class="textlink" type="button" id="open-gki-status" data-en="Status">Status</button>
                 </div>
               </div>
             </article>
@@ -2462,16 +2420,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="music-shelf">
           <article class="music-feature">
             <div class="music-vinyl" aria-hidden="true"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="87" fill="#201d1b"/><g fill="none" stroke="#817264" stroke-width="1"><circle cx="90" cy="90" r="76"/><circle cx="90" cy="90" r="66"/><circle cx="90" cy="90" r="54"/></g><circle cx="90" cy="90" r="34" fill="#ffce54"/><use href="#flower" x="65" y="65" color="#ff502d"/><circle cx="90" cy="90" r="4" fill="#fff9ed"/></svg></div>
-            <div><p class="tag" data-en="Play · record · listen">Main · rekam · dengarkan</p><h3 data-en="From strings to speakers.">Dari senar ke speaker.</h3><p data-en="Follow my playing, original instrumentals, and collaborations on the channels where I share them.">Demo gitar, instrumental orisinal, dan kolaborasi. Dengarkan dan tonton langsung di kanalnya.</p><a href="https://www.youtube.com/@SatchVanni" class="pill solid"><span data-en="Watch on YouTube">Tonton di YouTube</span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a></div>
+            <div><p class="tag" data-en="Play · record · listen">Main · rekam · dengarkan</p><h3 data-en="From strings to speakers.">Dari senar ke speaker.</h3><p data-en="Guitar demos, originals, and collaborations.">Demo gitar, instrumental, dan kolaborasi.</p><a href="https://www.youtube.com/@SatchVanni" class="pill solid"><span data-en="Watch on YouTube">Tonton di YouTube</span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a></div>
           </article>
           <div class="listening">
-            <a href="https://soundcloud.com/alvinmingguw"><span class="tracking" aria-hidden="true">01</span><span><strong>SoundCloud</strong><small data-en="Listen to originals and instrumentals">Dengarkan karya orisinal dan instrumental</small></span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a>
-            <a href="https://www.bandlab.com/alvinmingguw"><span class="tracking" aria-hidden="true">02</span><span><strong>BandLab</strong><small data-en="Explore recordings and collaborations">Jelajahi rekaman dan kolaborasi</small></span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a>
-            <a href="https://linktr.ee/alvinmingguw"><span class="tracking" aria-hidden="true">03</span><span><strong>Linktree</strong><small data-en="Browse all music links">Lihat semua tautan musik</small></span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a>
+            <a href="https://soundcloud.com/alvinmingguw"><span class="tracking" aria-hidden="true">01</span><span><strong>SoundCloud</strong><small data-en="Originals &amp; instrumentals">Orisinal &amp; instrumental</small></span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a>
+            <a href="https://www.bandlab.com/alvinmingguw"><span class="tracking" aria-hidden="true">02</span><span><strong>BandLab</strong><small data-en="Recordings &amp; collabs">Rekaman &amp; kolaborasi</small></span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a>
+            <a href="https://linktr.ee/alvinmingguw"><span class="tracking" aria-hidden="true">03</span><span><strong>Linktree</strong><small data-en="All music links">Semua tautan musik</small></span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a>
           </div>
         </div>
         <div class="gear-banner">
-          <div><p class="tag">Studio Mingguw Audio</p><h3 data-en="A shop for your next setup.">Toko gear buat setup berikutnya.</h3><p data-en="Audio, music and guitar gear by preorder. Buy on Tokopedia.">Gear audio, musik, dan gitar lewat preorder. Pesan di Tokopedia.</p></div>
+          <div><p class="tag">Studio Mingguw Audio</p><h3 data-en="A shop for your next setup.">Toko gear buat setup berikutnya.</h3><p data-en="Audio &amp; guitar gear by preorder on Tokopedia.">Preorder gear audio &amp; gitar di Tokopedia.</p></div>
           <a class="pill" href="./audio/"><span data-en="Explore the shop">Lihat toko audio</span><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" /></svg></a>
         </div>
       </section>
@@ -2556,12 +2514,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div>
     </footer>
     <aside id="privacy-bar" class="privacy-bar" role="region" aria-label="Preferensi privasi dan analitik" data-label="Privacy and analytics preferences" hidden>
-      <p data-en="This site uses no cookies. Allow optional cookie-free aggregate visit statistics (Cloudflare Web Analytics)?">
-        Situs ini tanpa cookie. Izinkan statistik kunjungan agregat opsional tanpa cookie (Cloudflare Web Analytics)?
+      <p data-en="No cookies. Allow aggregate visit stats?">
+        Tanpa cookie. Izinkan statistik kunjungan agregat?
       </p>
       <div class="privacy-bar-actions">
-        <button type="button" class="btn-sm" data-analytics-choice="denied" data-en="Essential only">Hanya esensial</button>
-        <button type="button" class="btn-sm primary" data-analytics-choice="granted" data-en="Allow aggregate stats">Aktifkan statistik</button>
+        <button type="button" class="btn-sm" data-analytics-choice="denied" data-en="Decline">Tolak</button>
+        <button type="button" class="btn-sm primary" data-analytics-choice="granted" data-en="Allow">Izinkan</button>
       </div>
     </aside>
     <dialog id="modal" aria-labelledby="modal-title">
