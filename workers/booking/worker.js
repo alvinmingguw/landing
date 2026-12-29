@@ -34,6 +34,7 @@ export const DEFAULT_CONFIG = {
   rateId: "Mulai Rp 500.000/sesi",
   rateEn: "From Rp 500,000/session",
   gcalIcsUrl: "",
+  requireApproval: true,
 };
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -63,7 +64,8 @@ export function normalizeConfig(raw) {
   const rateId = String(src.rateId || DEFAULT_CONFIG.rateId).trim().slice(0, 60) || DEFAULT_CONFIG.rateId;
   const rateEn = String(src.rateEn || DEFAULT_CONFIG.rateEn).trim().slice(0, 60) || DEFAULT_CONFIG.rateEn;
   const gcalIcsUrl = typeof src.gcalIcsUrl === "string" ? src.gcalIcsUrl.trim() : "";
-  return { weekly, durationMin, minLeadHours, lookaheadDays, rateId, rateEn, gcalIcsUrl };
+  const requireApproval = src.requireApproval === undefined ? DEFAULT_CONFIG.requireApproval : Boolean(src.requireApproval);
+  return { weekly, durationMin, minLeadHours, lookaheadDays, rateId, rateEn, gcalIcsUrl, requireApproval };
 }
 
 export function getWeekOfMonth(dateStr) {
@@ -280,9 +282,9 @@ export function buildHostFeedIcs(bookings) {
       `DTSTAMP:${toIcsUtc(row.created_at || Date.now())}`,
       `DTSTART:${toIcsUtc(row.slot_start_utc)}`,
       `DTEND:${toIcsUtc(row.slot_end_utc)}`,
-      `SUMMARY:${escapeIcsText(`[Booked] ${topicLabel} — ${row.name}`)}`,
+      `SUMMARY:${escapeIcsText(`${row.status === "pending" ? "[Pending]" : "[Booked]"} ${topicLabel} — ${row.name}`)}`,
       `DESCRIPTION:${escapeIcsText(desc)}`,
-      `STATUS:${row.status === "cancelled" ? "CANCELLED" : "CONFIRMED"}`,
+      `STATUS:${row.status === "cancelled" || row.status === "rejected" ? "CANCELLED" : "CONFIRMED"}`,
       "END:VEVENT",
     );
   }
@@ -431,6 +433,7 @@ async function loadDbConfig(env) {
     rateId: row.rate_id,
     rateEn: row.rate_en,
     gcalIcsUrl: row.gcal_ics_url || "",
+    requireApproval: row.require_approval === undefined ? true : Boolean(row.require_approval),
   });
 }
 
@@ -461,7 +464,7 @@ async function fetchBusyRanges(env, dbConfig) {
 
 async function getBookedStartSet(env) {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const result = await env.DB.prepare("SELECT slot_start_utc FROM bookings WHERE status != 'cancelled' AND slot_start_utc >= ?").bind(since).all();
+  const result = await env.DB.prepare("SELECT slot_start_utc FROM bookings WHERE status IN ('pending', 'confirmed') AND slot_start_utc >= ?").bind(since).all();
   return new Set((result.results || []).map((r) => r.slot_start_utc));
 }
 
@@ -884,8 +887,13 @@ export function renderAdminHtml() {
   </header>
 
   <section class="kpis" aria-label="Ringkasan">
+    <div class="kpi" id="kpi-pending-card">
+      <span class="kpi-label">Perlu Review</span>
+      <span class="kpi-val" id="kpi-pending">0</span>
+      <span class="kpi-sub" id="kpi-pending-sub">Pending approval</span>
+    </div>
     <div class="kpi">
-      <span class="kpi-label">Booking Aktif</span>
+      <span class="kpi-label">Confirmed</span>
       <span class="kpi-val" id="kpi-active">0</span>
       <span class="kpi-sub" id="kpi-next">Belum ada sesi aktif</span>
     </div>
@@ -895,14 +903,9 @@ export function renderAdminHtml() {
       <span class="kpi-sub" id="kpi-slots">0 slot/minggu</span>
     </div>
     <div class="kpi">
-      <span class="kpi-label">Libur &amp; Blokir</span>
-      <span class="kpi-val" id="kpi-blocks">0</span>
-      <span class="kpi-sub" id="kpi-blocks-sub">Tanggal mendatang</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi-label">Google Calendar</span>
+      <span class="kpi-label">Libur &amp; GCal</span>
       <span class="kpi-val" id="kpi-gcal">Belum</span>
-      <span class="kpi-sub" id="kpi-gcal-sub">Inbound iCal sync</span>
+      <span class="kpi-sub" id="kpi-blocks-sub">0 tanggal diblokir</span>
     </div>
   </section>
 
@@ -930,18 +933,38 @@ export function renderAdminHtml() {
     <div class="panel-head">
       <div>
         <h2>Booking Masuk</h2>
-        <span class="muted">Pantau, hubungi guest, atau cancel sesi secara instan.</span>
+        <span class="muted">Terima, reject, tandai selesai, cari, urutkan, filter, atau export CSV.</span>
       </div>
-      <button class="btn sm" id="refresh-btn" type="button">Refresh</button>
+      <div class="row">
+        <button class="btn sm" id="export-csv" type="button">Export CSV</button>
+        <button class="btn sm" id="refresh-btn" type="button">Refresh</button>
+      </div>
     </div>
     <div class="filter-bar">
-      <div class="segmented" role="group" aria-label="Filter booking">
+      <div class="segmented" role="group" aria-label="Filter status booking">
+        <button type="button" class="seg-btn" data-bfilter="pending" aria-pressed="false">Pending</button>
         <button type="button" class="seg-btn" data-bfilter="upcoming" aria-pressed="true">Upcoming</button>
-        <button type="button" class="seg-btn" data-bfilter="past" aria-pressed="false">Past</button>
-        <button type="button" class="seg-btn" data-bfilter="cancelled" aria-pressed="false">Cancelled</button>
+        <button type="button" class="seg-btn" data-bfilter="confirmed" aria-pressed="false">Confirmed</button>
+        <button type="button" class="seg-btn" data-bfilter="completed" aria-pressed="false">Selesai</button>
+        <button type="button" class="seg-btn" data-bfilter="closed" aria-pressed="false">Ditolak/Batal</button>
         <button type="button" class="seg-btn" data-bfilter="all" aria-pressed="false">Semua</button>
       </div>
-      <input id="booking-search" class="search-inp" type="search" placeholder="Cari nama, email, atau SM-..." aria-label="Cari booking" />
+    </div>
+    <div class="filter-bar">
+      <input id="booking-search" class="search-inp" type="search" placeholder="Cari nama, email, topik, catatan, atau SM-..." aria-label="Cari booking" style="flex:1 1 240px;" />
+      <select id="booking-topic-filter" aria-label="Filter topik">
+        <option value="all">Semua topik</option>
+        <option value="it-cloud">IT &amp; Cloud</option>
+        <option value="ai-rag">AI, RAG &amp; Automation</option>
+        <option value="app-saas">App &amp; SaaS</option>
+        <option value="audio-tech">Audio &amp; Broadcast Tech</option>
+      </select>
+      <select id="booking-sort" aria-label="Urutkan booking">
+        <option value="slot_asc">Jadwal terdekat</option>
+        <option value="slot_desc">Jadwal terjauh</option>
+        <option value="created_desc">Terbaru masuk</option>
+        <option value="name_asc">Nama A–Z</option>
+      </select>
     </div>
     <div id="bookings-list" class="cards"></div>
   </section>
@@ -966,6 +989,12 @@ export function renderAdminHtml() {
       <label class="field">Rentang lookahead (hari)<select id="cfg-lookahead"><option value="7">7 hari</option><option value="14">14 hari</option><option value="21">21 hari</option><option value="28">28 hari</option><option value="45">45 hari</option><option value="60">60 hari</option></select></label>
       <label class="field">Rate ID<input id="cfg-rate-id" type="text" maxlength="60" /></label>
       <label class="field">Rate EN<input id="cfg-rate-en" type="text" maxlength="60" /></label>
+      <label class="field">Approval mode
+        <span class="row" style="min-height:40px;">
+          <input id="cfg-approval" type="checkbox" class="switch" role="switch" checked />
+          <span id="cfg-approval-label" class="muted" style="font-weight:700;">Manual approval</span>
+        </span>
+      </label>
     </div>
     <div class="save-bar" id="save-bar">
       <span id="save-bar-text" style="font-weight:750;font-size:13.5px;">Semua perubahan sudah tersimpan.</span>
@@ -1096,9 +1125,13 @@ const TABS = ["bookings", "schedule", "holidays", "calendar"];
 
 let state = { config: null, savedConfigJson: "", blockedDates: [], bookings: [], hostFeedUrl: "", adminEmail: "", topics: {} };
 let bookingFilter = "upcoming";
+let bookingTopicFilter = "all";
+let bookingSort = "slot_asc";
 let bookingSearch = "";
-let cancelConfirmCode = "";
+let rejectFormCode = "";
+let rejectReasonDraft = "";
 let activeTab = "bookings";
+let initialFilterChosen = false;
 let blkMode = "all_day";
 let blkSelectedSlots = new Set();
 let calYear = new Date().getFullYear();
@@ -1215,6 +1248,7 @@ function currentConfigPayload() {
     lookaheadDays: Number(document.getElementById("cfg-lookahead").value),
     rateId: document.getElementById("cfg-rate-id").value,
     rateEn: document.getElementById("cfg-rate-en").value,
+    requireApproval: document.getElementById("cfg-approval").checked,
   };
 }
 
@@ -1232,12 +1266,25 @@ function syncDirtyUi() {
 
 function renderKpis() {
   const nowMs = Date.now();
-  const upcoming = state.bookings
-    .filter((b) => b.status !== "cancelled" && Date.parse(b.slot_end_utc) >= nowMs)
+  const pendingList = state.bookings
+    .filter((b) => b.status === "pending")
     .sort((a, b) => Date.parse(a.slot_start_utc) - Date.parse(b.slot_start_utc));
-  document.getElementById("kpi-active").textContent = String(upcoming.length);
-  document.getElementById("kpi-next").textContent = upcoming.length ? fmtShortWib(upcoming[0].slot_start_utc) : "Belum ada sesi aktif";
-  document.getElementById("badge-bookings").textContent = String(upcoming.length);
+  const confirmedUpcoming = state.bookings
+    .filter((b) => b.status === "confirmed" && Date.parse(b.slot_end_utc) >= nowMs)
+    .sort((a, b) => Date.parse(a.slot_start_utc) - Date.parse(b.slot_start_utc));
+
+  document.getElementById("kpi-pending").textContent = String(pendingList.length);
+  document.getElementById("kpi-pending-sub").textContent = pendingList.length
+    ? "Terdekat: " + fmtShortWib(pendingList[0].slot_start_utc)
+    : "Tidak ada antrian";
+  const pCard = document.getElementById("kpi-pending-card");
+  pCard.style.background = pendingList.length ? "color-mix(in srgb,var(--gold) 28%,var(--surface))" : "";
+
+  document.getElementById("kpi-active").textContent = String(confirmedUpcoming.length);
+  document.getElementById("kpi-next").textContent = confirmedUpcoming.length
+    ? fmtShortWib(confirmedUpcoming[0].slot_start_utc)
+    : "Belum ada sesi aktif";
+  document.getElementById("badge-bookings").textContent = String(pendingList.length + confirmedUpcoming.length);
 
   if (state.config) {
     let activeDays = 0;
@@ -1250,46 +1297,95 @@ function renderKpis() {
       }
     }
     document.getElementById("kpi-days").textContent = activeDays + " hari";
-    document.getElementById("kpi-slots").textContent = totalSlots + " slot/minggu";
+    document.getElementById("kpi-slots").textContent = totalSlots + " slot/mgg · " + (state.config.requireApproval ? "Manual approval" : "Auto-confirm");
   }
 
-  document.getElementById("kpi-blocks").textContent = String(state.blockedDates.length);
   document.getElementById("badge-blocks").textContent = String(state.blockedDates.length);
-  document.getElementById("kpi-blocks-sub").textContent = state.blockedDates.length
-    ? fmtDateWeek(state.blockedDates[0].date_wib)
-    : "Tidak ada tanggal diblokir";
+  document.getElementById("kpi-blocks-sub").textContent = state.blockedDates.length + " tanggal diblokir";
 
   const synced = Boolean(state.config?.gcalIcsConfigured);
   document.getElementById("kpi-gcal").textContent = synced ? "Synced" : "Belum";
-  document.getElementById("kpi-gcal-sub").textContent = synced ? (state.config.gcalIcsMasked || "Aktif") : "Inbound iCal sync";
   document.getElementById("dot-gcal").className = synced ? "dot-ok" : "dot-muted";
+}
+
+function getFilteredBookings() {
+  const nowMs = Date.now();
+  const q = bookingSearch.trim().toLowerCase();
+  let list = state.bookings.filter((b) => {
+    const endMs = Date.parse(b.slot_end_utc);
+    if (bookingFilter === "pending") return b.status === "pending";
+    if (bookingFilter === "upcoming") return (b.status === "pending" || b.status === "confirmed") && endMs >= nowMs;
+    if (bookingFilter === "confirmed") return b.status === "confirmed";
+    if (bookingFilter === "completed") return b.status === "completed";
+    if (bookingFilter === "closed") return b.status === "rejected" || b.status === "cancelled";
+    return true;
+  });
+  if (bookingTopicFilter !== "all") {
+    list = list.filter((b) => b.topic === bookingTopicFilter);
+  }
+  if (q) {
+    list = list.filter((b) =>
+      String(b.name || "").toLowerCase().includes(q) ||
+      String(b.email || "").toLowerCase().includes(q) ||
+      String(b.code || "").toLowerCase().includes(q) ||
+      String(b.topic || "").toLowerCase().includes(q) ||
+      String(b.notes || "").toLowerCase().includes(q) ||
+      String(b.host_note || "").toLowerCase().includes(q)
+    );
+  }
+  list.sort((a, b) => {
+    if (bookingSort === "slot_desc") return Date.parse(b.slot_start_utc) - Date.parse(a.slot_start_utc);
+    if (bookingSort === "created_desc") return Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0);
+    if (bookingSort === "name_asc") return String(a.name || "").localeCompare(String(b.name || ""));
+    return Date.parse(a.slot_start_utc) - Date.parse(b.slot_start_utc);
+  });
+  return list;
+}
+
+async function updateBookingStatus(code, status, hostNote) {
+  const payload = { status };
+  if (hostNote !== undefined) payload.hostNote = hostNote;
+  const res = await fetch("/admin/api/bookings/" + encodeURIComponent(code) + "/status", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (res.status === 409) {
+    showToast("Slot sudah diambil booking lain.", true);
+    return;
+  }
+  if (!res.ok) {
+    showToast("Gagal mengubah status booking.", true);
+    return;
+  }
+  rejectFormCode = "";
+  rejectReasonDraft = "";
+  const msgMap = {
+    confirmed: "Booking " + code + " diterima (confirmed)!",
+    rejected: "Booking " + code + " ditolak. Slot terbuka lagi.",
+    completed: "Booking " + code + " ditandai selesai.",
+    cancelled: "Booking " + code + " dibatalkan. Slot terbuka lagi.",
+  };
+  showToast(msgMap[status] || "Status diperbarui.");
+  await load();
+}
+
+function buildGuestMailto(b) {
+  const subject = "Studio Mingguw — " + b.code;
+  let body = "Halo " + b.name + ",\\n\\n";
+  if (b.status === "rejected" || b.status === "cancelled") {
+    body += "Maaf untuk jadwal konsultasi " + b.code + " belum bisa saya terima" + (b.host_note ? " (" + b.host_note + ")" : "") + ".\\nSilakan pilih jadwal lain di https://alvinmingguw.biz.id/#konsultasi ya.";
+  } else if (b.status === "confirmed") {
+    body += "Booking konsultasi " + b.code + " sudah saya terima! Sampai ketemu di jadwalnya.";
+  }
+  return "mailto:" + b.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 }
 
 function renderBookings() {
   const wrap = document.getElementById("bookings-list");
   wrap.replaceChildren();
-  const nowMs = Date.now();
-  const q = bookingSearch.trim().toLowerCase();
-
-  let list = state.bookings.filter((b) => {
-    const endMs = Date.parse(b.slot_end_utc);
-    if (bookingFilter === "upcoming") return b.status !== "cancelled" && endMs >= nowMs;
-    if (bookingFilter === "past") return b.status !== "cancelled" && endMs < nowMs;
-    if (bookingFilter === "cancelled") return b.status === "cancelled";
-    return true;
-  });
-
-  if (q) {
-    list = list.filter((b) =>
-      String(b.name || "").toLowerCase().includes(q) ||
-      String(b.email || "").toLowerCase().includes(q) ||
-      String(b.code || "").toLowerCase().includes(q)
-    );
-  }
-
-  if (bookingFilter === "upcoming") {
-    list.sort((a, b) => Date.parse(a.slot_start_utc) - Date.parse(b.slot_start_utc));
-  }
+  const list = getFilteredBookings();
+  const q = bookingSearch.trim();
 
   if (!list.length) {
     wrap.append(el("div", { class: "empty-state" }, [
@@ -1308,51 +1404,89 @@ function renderBookings() {
       timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false,
     }).format(new Date(b.slot_start_utc));
     const topicLabel = state.topics?.[b.topic]?.id || b.topic;
-    const isCancelled = b.status === "cancelled";
+    const isClosed = b.status === "cancelled" || b.status === "rejected";
+    const statusCls = b.status === "confirmed" ? "ok" : b.status === "pending" ? "gold" : b.status === "completed" ? "neutral" : "danger";
 
-    const actions = el("div", { class: "row" }, [
-      el("a", { class: "btn sm", href: "mailto:" + b.email + "?subject=" + encodeURIComponent("Studio Mingguw — " + b.code), text: "Email Guest" }),
-      !isCancelled ? el("a", { class: "btn sm", href: toGcalUrl(b), target: "_blank", rel: "noopener", text: "Google Calendar ↗" }) : null,
-    ]);
-
-    if (!isCancelled) {
-      if (cancelConfirmCode === b.code) {
-        actions.append(
-          el("button", {
-            type: "button",
-            class: "btn sm danger",
-            text: "Yakin cancel?",
-            onclick: async () => {
-              const res = await fetch("/admin/api/bookings/" + encodeURIComponent(b.code) + "/cancel", { method: "POST" });
-              cancelConfirmCode = "";
-              if (res.ok) { showToast("Booking " + b.code + " dibatalkan."); await load(); }
-              else showToast("Gagal membatalkan booking.", true);
-            },
-          }),
-          el("button", {
-            type: "button",
-            class: "btn sm",
-            text: "Batal",
-            onclick: () => { cancelConfirmCode = ""; renderBookings(); },
-          })
-        );
-      } else {
-        actions.append(
-          el("button", {
-            type: "button",
-            class: "btn sm danger",
-            text: "Cancel",
-            onclick: () => { cancelConfirmCode = b.code; renderBookings(); },
-          })
-        );
-      }
+    const actions = el("div", { class: "row" });
+    if (b.status === "pending") {
+      actions.append(
+        el("button", {
+          type: "button",
+          class: "btn sm primary",
+          style: "background:var(--ok);border-color:var(--ok);color:#fff;",
+          text: "✓ Terima",
+          onclick: () => updateBookingStatus(b.code, "confirmed"),
+        }),
+        el("button", {
+          type: "button",
+          class: "btn sm danger",
+          text: "✕ Reject",
+          onclick: () => { rejectFormCode = b.code; rejectReasonDraft = ""; renderBookings(); },
+        }),
+        el("a", { class: "btn sm", href: buildGuestMailto(b), text: "Email Guest" })
+      );
+    } else if (b.status === "confirmed") {
+      actions.append(
+        el("button", {
+          type: "button",
+          class: "btn sm primary",
+          text: "✓ Selesai",
+          onclick: () => updateBookingStatus(b.code, "completed"),
+        }),
+        el("a", { class: "btn sm", href: buildGuestMailto(b), text: "Email Guest" }),
+        el("a", { class: "btn sm", href: toGcalUrl(b), target: "_blank", rel: "noopener", text: "Google Calendar ↗" }),
+        el("button", {
+          type: "button",
+          class: "btn sm danger",
+          text: "Cancel",
+          onclick: () => { rejectFormCode = b.code; rejectReasonDraft = ""; renderBookings(); },
+        })
+      );
+    } else {
+      actions.append(
+        el("a", { class: "btn sm", href: buildGuestMailto(b), text: "Email Guest" }),
+        el("button", {
+          type: "button",
+          class: "btn sm",
+          text: "Terima lagi",
+          onclick: () => updateBookingStatus(b.code, "confirmed"),
+        })
+      );
     }
 
-    const card = el("article", { class: "b-card" + (isCancelled ? " is-cancelled" : "") }, [
+    let rejectBox = null;
+    if (rejectFormCode === b.code) {
+      const targetStatus = b.status === "pending" ? "rejected" : "cancelled";
+      const inp = el("input", {
+        type: "text",
+        maxlength: "300",
+        value: rejectReasonDraft,
+        placeholder: targetStatus === "rejected" ? "Alasan ditolak (opsional, mis. bentrok jadwal)" : "Alasan cancel (opsional)",
+        style: "flex:1 1 220px;min-height:34px;",
+        oninput: (e) => { rejectReasonDraft = e.target.value; },
+      });
+      rejectBox = el("div", { class: "row", style: "padding:10px;border:1.5px dashed var(--danger);border-radius:12px;background:var(--danger-bg);" }, [
+        inp,
+        el("button", {
+          type: "button",
+          class: "btn sm danger",
+          text: targetStatus === "rejected" ? "Konfirmasi Reject" : "Yakin cancel?",
+          onclick: () => updateBookingStatus(b.code, targetStatus, inp.value.trim()),
+        }),
+        el("button", {
+          type: "button",
+          class: "btn sm",
+          text: "Batal",
+          onclick: () => { rejectFormCode = ""; rejectReasonDraft = ""; renderBookings(); },
+        }),
+      ]);
+    }
+
+    const card = el("article", { class: "b-card" + (isClosed ? " is-cancelled" : "") }, [
       el("div", { class: "b-top" }, [
         el("div", { class: "row" }, [
           el("span", { class: "code-badge", text: b.code }),
-          el("span", { class: "pill " + (isCancelled ? "danger" : "ok"), text: b.status }),
+          el("span", { class: "pill " + statusCls, text: b.status }),
           el("span", { class: "pill gold", text: topicLabel }),
         ]),
         el("span", { class: "b-time", text: fmtDateWeek(dKey) + " · " + tStr + " WIB" }),
@@ -1363,7 +1497,9 @@ function renderBookings() {
         el("span", { class: "pill neutral", text: b.timezone || "Asia/Jakarta" }),
       ]),
       b.notes ? el("div", { class: "b-notes", text: b.notes }) : null,
+      b.host_note ? el("div", { class: "b-notes", style: "border-left-color:var(--danger);", text: "Catatan host: " + b.host_note }) : null,
       actions,
+      rejectBox,
     ]);
     wrap.append(card);
   }
@@ -1373,13 +1509,38 @@ for (const btn of document.querySelectorAll("[data-bfilter]")) {
   btn.addEventListener("click", () => {
     bookingFilter = btn.dataset.bfilter;
     for (const b of document.querySelectorAll("[data-bfilter]")) b.setAttribute("aria-pressed", String(b === btn));
-    cancelConfirmCode = "";
+    rejectFormCode = "";
     renderBookings();
   });
 }
 document.getElementById("booking-search").addEventListener("input", (e) => {
   bookingSearch = e.target.value;
   renderBookings();
+});
+document.getElementById("booking-topic-filter").addEventListener("change", (e) => {
+  bookingTopicFilter = e.target.value;
+  renderBookings();
+});
+document.getElementById("booking-sort").addEventListener("change", (e) => {
+  bookingSort = e.target.value;
+  renderBookings();
+});
+document.getElementById("export-csv").addEventListener("click", () => {
+  const rows = getFilteredBookings();
+  const esc = (v) => {
+    let s = String(v ?? "");
+    if (/^[=+\\-@]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+  const header = ["code", "status", "topic", "slot_start_utc", "name", "email", "timezone", "notes", "host_note", "created_at"];
+  const csv = [header.join(","), ...rows.map((r) => header.map((k) => esc(r[k])).join(","))].join("\\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "studio-mingguw-bookings.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  showToast("CSV diunduh (" + rows.length + " baris).");
 });
 
 function renderWeekly() {
@@ -1476,11 +1637,24 @@ function hydrateConfigInputs() {
   document.getElementById("cfg-lookahead").value = String(cfg.lookaheadDays);
   document.getElementById("cfg-rate-id").value = cfg.rateId;
   document.getElementById("cfg-rate-en").value = cfg.rateEn;
+  const ap = document.getElementById("cfg-approval");
+  ap.checked = Boolean(cfg.requireApproval);
+  document.getElementById("cfg-approval-label").textContent = ap.checked ? "Manual approval" : "Auto-confirm";
 }
 
-for (const id of ["cfg-duration", "cfg-lead", "cfg-lookahead", "cfg-rate-id", "cfg-rate-en"]) {
-  document.getElementById(id).addEventListener("input", syncDirtyUi);
-  document.getElementById(id).addEventListener("change", syncDirtyUi);
+for (const id of ["cfg-duration", "cfg-lead", "cfg-lookahead", "cfg-rate-id", "cfg-rate-en", "cfg-approval"]) {
+  document.getElementById(id).addEventListener("input", () => {
+    if (id === "cfg-approval") {
+      document.getElementById("cfg-approval-label").textContent = document.getElementById("cfg-approval").checked ? "Manual approval" : "Auto-confirm";
+    }
+    syncDirtyUi();
+  });
+  document.getElementById(id).addEventListener("change", () => {
+    if (id === "cfg-approval") {
+      document.getElementById("cfg-approval-label").textContent = document.getElementById("cfg-approval").checked ? "Manual approval" : "Auto-confirm";
+    }
+    syncDirtyUi();
+  });
 }
 
 document.getElementById("preset-mf").addEventListener("click", () => {
@@ -1799,8 +1973,16 @@ async function load() {
       lookaheadDays: data.config.lookaheadDays,
       rateId: data.config.rateId,
       rateEn: data.config.rateEn,
+      requireApproval: Boolean(data.config.requireApproval),
     }),
   };
+  if (!initialFilterChosen) {
+    initialFilterChosen = true;
+    if ((data.bookings || []).some((b) => b.status === "pending")) {
+      bookingFilter = "pending";
+      for (const b of document.querySelectorAll("[data-bfilter]")) b.setAttribute("aria-pressed", String(b.dataset.bfilter === "pending"));
+    }
+  }
   if (data.adminEmail) document.getElementById("host-email").textContent = data.adminEmail;
   hydrateConfigInputs();
   renderKpis();
@@ -1831,7 +2013,7 @@ export default {
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request) });
     if (request.method === "GET" && pathname === "/") return Response.redirect("https://alvinmingguw.biz.id/#konsultasi", 302);
-    if (request.method === "GET" && pathname === "/api/health") return jsonResponse(request, { ok: true, service: "studio-booking" });
+    if (request.method === "GET" && pathname === "/api/health") return jsonResponse(request, { ok: true, service: "studio-booking", version: "admin-v2" });
 
     // Protected Admin UI & APIs
     if (pathname === "/admin" || pathname === "/admin/" || pathname.startsWith("/admin/api/")) {
@@ -1850,7 +2032,7 @@ export default {
         const [config, blockedDates, bookingsRes] = await Promise.all([
           loadDbConfig(env),
           loadBlockedDates(env),
-          env.DB.prepare("SELECT code, topic, slot_start_utc, slot_end_utc, name, email, notes, timezone, status, created_at FROM bookings ORDER BY slot_start_utc DESC LIMIT 100").all(),
+          env.DB.prepare("SELECT code, topic, slot_start_utc, slot_end_utc, name, email, notes, host_note, timezone, status, created_at FROM bookings ORDER BY slot_start_utc DESC LIMIT 200").all(),
         ]);
         const safeConfig = {
           weekly: config.weekly,
@@ -1861,6 +2043,7 @@ export default {
           rateEn: config.rateEn,
           gcalIcsConfigured: Boolean(config.gcalIcsUrl),
           gcalIcsMasked: maskUrl(config.gcalIcsUrl),
+          requireApproval: Boolean(config.requireApproval),
         };
         const hostFeedUrl = env.HOST_FEED_KEY ? `${BOOKING_ORIGIN}/api/host/feed.ics?key=${encodeURIComponent(env.HOST_FEED_KEY)}` : "";
         return jsonResponse(request, {
@@ -1878,12 +2061,13 @@ export default {
         const existing = await loadDbConfig(env);
         const next = normalizeConfig({ ...body, gcalIcsUrl: existing.gcalIcsUrl });
         await env.DB.prepare(
-          `INSERT INTO schedule_config (id, weekly_json, duration_min, min_lead_hours, lookahead_days, rate_id, rate_en, gcal_ics_url, updated_at)
-           VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO schedule_config (id, weekly_json, duration_min, min_lead_hours, lookahead_days, rate_id, rate_en, gcal_ics_url, require_approval, updated_at)
+           VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET
              weekly_json=excluded.weekly_json, duration_min=excluded.duration_min, min_lead_hours=excluded.min_lead_hours,
-             lookahead_days=excluded.lookahead_days, rate_id=excluded.rate_id, rate_en=excluded.rate_en, updated_at=excluded.updated_at`,
-        ).bind(JSON.stringify(next.weekly), next.durationMin, next.minLeadHours, next.lookaheadDays, next.rateId, next.rateEn, next.gcalIcsUrl, new Date().toISOString()).run();
+             lookahead_days=excluded.lookahead_days, rate_id=excluded.rate_id, rate_en=excluded.rate_en,
+             require_approval=excluded.require_approval, updated_at=excluded.updated_at`,
+        ).bind(JSON.stringify(next.weekly), next.durationMin, next.minLeadHours, next.lookaheadDays, next.rateId, next.rateEn, next.gcalIcsUrl, next.requireApproval ? 1 : 0, new Date().toISOString()).run();
         return jsonResponse(request, { ok: true, config: next }, 200, false);
       }
       if (request.method === "POST" && pathname === "/admin/api/blocks") {
@@ -1933,6 +2117,23 @@ export default {
         ).bind(JSON.stringify(existing.weekly), existing.durationMin, existing.minLeadHours, existing.lookaheadDays, existing.rateId, existing.rateEn, icsUrl, new Date().toISOString()).run();
         busyCache = { url: "", fetchedAt: 0, ranges: [] };
         return jsonResponse(request, { ok: true, connected: Boolean(icsUrl), eventsCount }, 200, false);
+      }
+      const adminStatus = pathname.match(/^\/admin\/api\/bookings\/(SM-[A-Z0-9]{6})\/status$/);
+      if (request.method === "POST" && adminStatus) {
+        let body;
+        try { body = await request.json(); } catch { return jsonResponse(request, { error: "invalid_json" }, 400, false); }
+        const allowed = new Set(["pending", "confirmed", "rejected", "completed", "cancelled"]);
+        const nextStatus = String(body?.status || "").trim();
+        if (!allowed.has(nextStatus)) return jsonResponse(request, { error: "invalid_status" }, 400, false);
+        const hostNote = body?.hostNote === undefined ? null : String(body.hostNote).trim().slice(0, 300);
+        try {
+          await env.DB.prepare("UPDATE bookings SET status = ?, host_note = COALESCE(?, host_note) WHERE code = ?")
+            .bind(nextStatus, hostNote, adminStatus[1]).run();
+        } catch (err) {
+          if (/UNIQUE/i.test(String(err))) return jsonResponse(request, { error: "slot_taken" }, 409, false);
+          return jsonResponse(request, { error: "storage_error" }, 500, false);
+        }
+        return jsonResponse(request, { ok: true, code: adminStatus[1], status: nextStatus }, 200, false);
       }
       const adminCancel = pathname.match(/^\/admin\/api\/bookings\/(SM-[A-Z0-9]{6})\/cancel$/);
       if (request.method === "POST" && adminCancel) {
@@ -1992,9 +2193,10 @@ export default {
       const manageToken = randomToken();
       const manageTokenHash = await sha256Hex(manageToken);
       const createdAt = new Date().toISOString();
+      const initialStatus = config.requireApproval ? "pending" : "confirmed";
       try {
-        await env.DB.prepare("INSERT INTO bookings (code, topic, slot_start_utc, slot_end_utc, name, email, notes, timezone, status, manage_token_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'confirmed', ?, ?)")
-          .bind(code, topic, matchedSlot.startUtc, matchedSlot.endUtc, name, email, notes, timezone, manageTokenHash, createdAt).run();
+        await env.DB.prepare("INSERT INTO bookings (code, topic, slot_start_utc, slot_end_utc, name, email, notes, timezone, status, manage_token_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+          .bind(code, topic, matchedSlot.startUtc, matchedSlot.endUtc, name, email, notes, timezone, initialStatus, manageTokenHash, createdAt).run();
       } catch (err) {
         if (/UNIQUE/i.test(String(err))) return jsonResponse(request, { error: "slot_taken" }, 409);
         return jsonResponse(request, { error: "storage_error" }, 500);
@@ -2002,7 +2204,7 @@ export default {
       await env.DB.prepare("INSERT INTO rate_limits (ip_hash, created_at) VALUES (?, ?)").bind(ipHash, createdAt).run();
       const topicLabel = TOPICS[topic].en;
       return jsonResponse(request, {
-        code, topic, topicLabel, startUtc: matchedSlot.startUtc, endUtc: matchedSlot.endUtc, durationMin: config.durationMin, manageToken,
+        code, status: initialStatus, topic, topicLabel, startUtc: matchedSlot.startUtc, endUtc: matchedSlot.endUtc, durationMin: config.durationMin, manageToken,
         googleCalendarUrl: buildGoogleCalendarUrl({ code, topicLabel, startUtc: matchedSlot.startUtc, endUtc: matchedSlot.endUtc, notes }),
         icsUrl: `${BOOKING_ORIGIN}/api/bookings/${code}/calendar.ics?token=${encodeURIComponent(manageToken)}`,
         whatsappUrl: buildWhatsappUrl({ code, topicLabel, startUtc: matchedSlot.startUtc, name }),
@@ -2042,7 +2244,7 @@ export default {
       const key = url.searchParams.get("key") || "";
       if (!env.HOST_FEED_KEY || !constantTimeEqual(key, env.HOST_FEED_KEY)) return new Response("Forbidden", { status: 403 });
       const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-      const res = await env.DB.prepare("SELECT * FROM bookings WHERE status != 'cancelled' AND slot_start_utc >= ? ORDER BY slot_start_utc ASC").bind(since).all();
+      const res = await env.DB.prepare("SELECT * FROM bookings WHERE status IN ('pending', 'confirmed') AND slot_start_utc >= ? ORDER BY slot_start_utc ASC").bind(since).all();
       return new Response(buildHostFeedIcs(res.results || []), { status: 200, headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "no-store" } });
     }
 

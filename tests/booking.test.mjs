@@ -159,7 +159,7 @@ test("generateDaySlots applies dynamic config and blockedDates (all_day & slots)
   assert.equal(days.find((d) => d.date === "2027-01-06"), undefined); // Wednesday holiday
 });
 
-test("renderAdminHtml contains all four host management sections, tabs, logout, and safe DOM", () => {
+test("renderAdminHtml contains all four host management sections, tabs, logout, approval workflow, search/filter/sort/CSV, and safe DOM", () => {
   const html = renderAdminHtml();
   assert.ok(html.includes("Jadwal Mingguan"));
   assert.ok(html.includes("Tanggal Libur"));
@@ -169,5 +169,29 @@ test("renderAdminHtml contains all four host management sections, tabs, logout, 
   assert.ok(html.includes('href="/cdn-cgi/access/logout"'));
   assert.ok(html.includes('class="kpis"'));
   assert.ok(html.includes('id="cal-grid"'));
+  assert.ok(html.includes('id="booking-search"'));
+  assert.ok(html.includes('id="booking-sort"'));
+  assert.ok(html.includes('id="booking-topic-filter"'));
+  assert.ok(html.includes('id="export-csv"'));
+  assert.ok(html.includes('id="cfg-approval"'));
+  assert.ok(html.includes("Terima"));
+  assert.ok(html.includes("Reject"));
+  assert.ok(html.includes("Selesai"));
   assert.ok(!html.includes("innerHTML"), "renderAdminHtml must not use innerHTML");
+});
+
+test("buildHostFeedIcs marks pending bookings with [Pending]", () => {
+  const feed = buildHostFeedIcs([{
+    code: "SM-PND123",
+    topic: "it-cloud",
+    slot_start_utc: "2027-01-05T03:00:00.000Z",
+    slot_end_utc: "2027-01-05T04:00:00.000Z",
+    name: "Dewi",
+    email: "dewi@example.com",
+    timezone: "Asia/Jakarta",
+    notes: "",
+    status: "pending",
+    created_at: "2026-12-29T12:00:00.000Z",
+  }]);
+  assert.ok(feed.includes("[Pending] IT & Cloud — Dewi"));
 });

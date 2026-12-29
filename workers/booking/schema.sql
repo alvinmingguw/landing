@@ -9,12 +9,13 @@ CREATE TABLE IF NOT EXISTS bookings (
   notes TEXT NOT NULL DEFAULT '',
   timezone TEXT NOT NULL DEFAULT 'Asia/Jakarta',
   status TEXT NOT NULL DEFAULT 'confirmed',
+  host_note TEXT NOT NULL DEFAULT '',
   manage_token_hash TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_bookings_active_slot
-  ON bookings(slot_start_utc) WHERE status != 'cancelled';
+  ON bookings(slot_start_utc) WHERE status IN ('pending', 'confirmed');
 
 CREATE TABLE IF NOT EXISTS rate_limits (
   ip_hash TEXT NOT NULL,
@@ -33,6 +34,7 @@ CREATE TABLE IF NOT EXISTS schedule_config (
   rate_id TEXT NOT NULL DEFAULT 'Mulai Rp 500.000/sesi',
   rate_en TEXT NOT NULL DEFAULT 'From Rp 500,000/session',
   gcal_ics_url TEXT NOT NULL DEFAULT '',
+  require_approval INTEGER NOT NULL DEFAULT 1,
   updated_at TEXT NOT NULL
 );
 

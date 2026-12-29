@@ -36,6 +36,8 @@ const COPY = {
     submitBtn: "Confirm booking",
     submitting: "Booking…",
     confirmedTag: "BOOKED",
+    pendingTag: "MENUNGGU KONFIRMASI",
+    pendingNote: "Request kamu masuk! Alvin akan review & konfirmasi segera.",
     confirmedTitle: "Jadwal kamu aman!",
     refLabel: "Booking ref",
     topicLabel: "Topik",
@@ -82,6 +84,8 @@ const COPY = {
     submitBtn: "Confirm booking",
     submitting: "Booking…",
     confirmedTag: "BOOKED",
+    pendingTag: "PENDING APPROVAL",
+    pendingNote: "Your request is in! Alvin will review and confirm shortly.",
     confirmedTitle: "You’re booked!",
     refLabel: "Booking ref",
     topicLabel: "Topic",
@@ -600,12 +604,14 @@ function initBooking() {
       bodyNodes.push(form);
     } else if (state.step === 3 && state.confirmed) {
       const c = state.confirmed;
+      const isPending = c.status === "pending";
       const ticket = el("div", { class: "bk-ticket" }, [
         el("div", { class: "bk-ticket-top" }, [
-          el("span", { class: "channel-badge", text: state.cancelled ? "CANCELLED" : t.confirmedTag }),
+          el("span", { class: "channel-badge", text: state.cancelled ? "CANCELLED" : isPending ? t.pendingTag : t.confirmedTag }),
           el("span", { class: "bk-code", text: c.code }),
         ]),
         el("div", { class: "bk-ticket-body" }, [
+          isPending && !state.cancelled ? el("p", { class: "bk-sub", style: "margin-bottom:4px;", text: t.pendingNote }) : null,
           el("div", { class: "bk-ticket-row" }, [el("span", { text: t.topicLabel }), el("strong", { text: c.topicLabel })]),
           el("div", { class: "bk-ticket-row" }, [el("span", { text: t.timeLabel }), el("strong", { text: formatDateLong(c.startUtc, lang) })]),
           el("div", { class: "bk-ticket-row" }, [el("span", { text: t.guestLabel }), el("strong", { text: `${c.guestName} · ${c.guestEmail}` })]),
