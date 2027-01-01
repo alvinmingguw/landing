@@ -2,7 +2,7 @@
 
 Personal portfolio and product directory for [alvinmingguw.biz.id](https://alvinmingguw.biz.id).
 Open `index.html` directly or run `python3 -m http.server 3000` and visit
-`http://localhost:3000/`. Source can run directly with no external font dependency. Production deployment runs `bun install --frozen-lockfile --ignore-scripts` and `bun scripts/build.mjs`, then serves only `dist/` (minified HTML, CSS, and JS; no source maps). Minification is a performance optimization, not security. Editable sources stay unchanged.
+`http://localhost:3000/`. Source can run directly with no external font dependency. Production deployment runs `bun install --frozen-lockfile --ignore-scripts` and `bun scripts/build.mjs`, then serves only `dist/` (minified HTML, CSS, and JS; no source maps). Minification is a performance optimization, not security. Editable sources stay unchanged. The portfolio's large static stylesheet, script and existing WOFF2 font bytes are emitted as same-origin content-fingerprinted files, with OFL notices alongside them. A tiny early theme bootstrap remains inline to avoid a flash of incorrect theme; the SEO markup stays in the page. Audio and booking keep their existing behavior.
 The SVG illustrations, styles, scripts, Latin subsets of Bricolage Grotesque
 and DM Sans (with SIL OFL licenses), and optimized product screenshots under
 `assets/screenshots/` are self-hosted in this repository.
