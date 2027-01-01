@@ -479,3 +479,10 @@ dialog.bk-dialog::backdrop {
     transform: none !important;
   }
 }
+
+.bk-loading-skeleton{display:grid;gap:8px;margin-top:12px;max-width:300px;margin-inline:auto}
+.bk-loading-skeleton span{height:9px;background:var(--ink);opacity:.11;border-radius:4px;animation:bk-loading-pulse 1.25s alternate infinite ease-in-out}
+.bk-loading-skeleton span:nth-child(2){width:78%}
+.bk-loading-skeleton span:nth-child(3){width:52%}
+@keyframes bk-loading-pulse{to{opacity:.23}}
+@media(prefers-reduced-motion:reduce){.bk-loading-skeleton span{animation:none}}

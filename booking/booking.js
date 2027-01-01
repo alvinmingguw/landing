@@ -336,7 +336,7 @@ function initBooking() {
       bodyNodes.push(topicRow);
 
       if (state.loading) {
-        bodyNodes.push(el("div", { class: "bk-panel bk-empty", text: t.loading }));
+        bodyNodes.push(el("div", { class: "bk-panel bk-empty", role:"status" }, [el("span",{text:t.loading}),el("div",{class:"bk-loading-skeleton","aria-hidden":"true"},Array.from({length:3},()=>el("span")))]));
       } else if (state.failed) {
         const fb = buildFallbackLinks(topicLabel, lang);
         bodyNodes.push(

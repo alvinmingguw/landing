@@ -1844,8 +1844,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           transform: none !important;
         }
       }
+      /* Keep the directory filter and its selected marker consistent on wrapped layouts. */
+      .filters{position:relative}
+      .portfolio-motion-marker{position:absolute;inset:0 auto auto 0;height:2px;background:var(--ink);border-radius:2px;pointer-events:none;transition:transform .2s var(--ease),width .2s ease}
+      .portfolio-motion-marker[hidden]{display:none!important}
+      .product-actions a,.filters button{transition:transform .16s ease,background-color .16s ease}
+      @media (hover:hover) and (pointer:fine){.product-actions a:hover,.filters button:hover{transform:scale(1.025)}}
+      .product-actions a:focus-visible,.filters button:focus-visible{transform:scale(1.025)}
+      .product-card{touch-action:pan-y}
+      .product-card.is-motion-revealed .product-actions{outline:2px solid var(--ink);outline-offset:4px;animation:portfolio-reveal .18s ease-out}
+      @keyframes portfolio-reveal{from{opacity:.6;transform:translateX(8px)}to{opacity:1;transform:none}}
+      @media(prefers-reduced-motion:reduce){.portfolio-motion-marker,.product-actions a,.filters button{transition:none!important}.product-actions a,.filters button{transform:none!important}.product-card.is-motion-revealed .product-actions{animation:none}}
     </style>
-    <link rel="stylesheet" href="./booking/booking.css?v=4" />
+    <link rel="stylesheet" href="./booking/booking.css?v=5" />
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-en="Skip to content">Langsung ke isi</a>
@@ -2442,6 +2453,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <span data-en="Ecosystem">Ekosistem</span>
           </h2>
           <div class="filters" role="group" aria-label="Filter">
+            <span class="portfolio-motion-marker" aria-hidden="true" hidden></span>
             <button data-filter="all" data-en="All" aria-pressed="true">Semua</button>
             <button data-filter="stable">Stable</button>
             <button data-filter="preview">Preview &amp; Lab</button>
@@ -3051,6 +3063,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       });
       matchMedia("(max-width:900px)").onchange = () => showMenu(false);
 
+      function renderMotionMarker() {
+        const root=$(".filters"), marker=root?.querySelector(".portfolio-motion-marker"), active=root?.querySelector("[aria-pressed=true]");
+        if(!marker||!active||!active.getClientRects().length)return;
+        const a=root.getBoundingClientRect(),b=active.getBoundingClientRect();
+        marker.style.width=b.width+"px"; marker.style.transform="translate("+(b.left-a.left+root.scrollLeft-root.clientLeft)+"px,"+(b.bottom-a.top+root.scrollTop-root.clientTop-2)+"px)";marker.hidden=false;
+      }
       function renderDirectory() {
         for (const button of $$("[data-filter]"))
           button.setAttribute("aria-pressed", button.dataset.filter === filter);
@@ -3074,12 +3092,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             return row;
           });
         $("#directory-list").replaceChildren(...rows);
+        renderMotionMarker();
       }
       for (const button of $$("[data-filter]"))
         button.onclick = () => {
           filter = button.dataset.filter;
           renderDirectory();
         };
+      if("ResizeObserver" in window){const observer=new ResizeObserver(renderMotionMarker);observer.observe($(".filters"));for(const button of $$("[data-filter]"))observer.observe(button);}
+      document.fonts?.ready.then(renderMotionMarker);
+      for(const card of $$(".product-card")){
+        let start;
+        card.addEventListener("pointerdown",e=>{start=e.pointerType==="touch"&&e.isPrimary&&!e.target.closest("a,button")?{id:e.pointerId,x:e.clientX,y:e.clientY}:null});
+        card.addEventListener("pointercancel",()=>{start=null});
+        card.addEventListener("pointerup",e=>{const a=start;start=null;if(!a||a.id!==e.pointerId)return;const dx=e.clientX-a.x,dy=e.clientY-a.y;if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.5)return;for(const other of $$(".product-card.is-motion-revealed"))other.classList.remove("is-motion-revealed");if(dx<0)card.classList.add("is-motion-revealed")});
+      }
       function showDialog(eyebrow, title, paragraphs) {
         $("#modal-eyebrow").textContent = eyebrow;
         $("#modal-title").textContent = title;
@@ -3239,6 +3266,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         for (const section of $$("main section[id]")) active.observe(section);
       }
     </script>
-    <script type="module" src="./booking/booking.js?v=4"></script>
+    <script type="module" src="./booking/booking.js?v=5"></script>
   </body>
 </html>
