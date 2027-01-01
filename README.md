@@ -2,7 +2,7 @@
 
 Personal portfolio and product directory for [alvinmingguw.biz.id](https://alvinmingguw.biz.id).
 Open `index.html` directly or run `python3 -m http.server 3000` and visit
-`http://localhost:3000/`. There is no build step or external font dependency.
+`http://localhost:3000/`. Source can run directly with no external font dependency. Production deployment runs `bun install --frozen-lockfile --ignore-scripts` and `bun scripts/build.mjs`, then serves only `dist/` (minified HTML, CSS, and JS; no source maps). Minification is a performance optimization, not security. Editable sources stay unchanged.
 The SVG illustrations, styles, scripts, Latin subsets of Bricolage Grotesque
 and DM Sans (with SIL OFL licenses), and optimized product screenshots under
 `assets/screenshots/` are self-hosted in this repository.
@@ -43,7 +43,7 @@ node --test tests/*.test.mjs
 ## Deployment
 
 - **GitHub Pages**: [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs on pushes to `main` or manual dispatch.
-- **Dokploy / Nginx**: [`Dockerfile`](Dockerfile) copies `index.html`, `assets/`, and `audio/` into `/usr/share/nginx/html/`.
+- **Dokploy / Nginx**: [`Dockerfile`](Dockerfile) builds and copies `dist/` into `/usr/share/nginx/html/`.
 - **Legacy systemd**: [`deploy.sh`](deploy.sh) syncs the same files to `/app/alvin-landing/`.
 
 ## Studio Mingguw Audio
